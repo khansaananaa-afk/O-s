@@ -1,0 +1,1084 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>مختبر العمليات والخيوط</title>
+<meta name="claude:search" content="Arabic study site for 21 C programs on Linux processes (fork, exec, wait) and POSIX threads. Readers view code, terminal output, line-by-line explanations and dry runs, and mark progress.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=JetBrains+Mono&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--bg:#f3f6f7;--card:#fff;--ink:#182830;--mute:#5a6c75;--line:#d5dfe3;--acc:#0b6e69;--warn:#fff4d6;--mono:'JetBrains Mono',Consolas,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#10181c;--card:#17232a;--ink:#e3ecef;--mute:#9db0b9;--line:#2b3d46;--acc:#4fc3b8;--warn:#3b3218}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10181c;--card:#17232a;--ink:#e3ecef;--mute:#9db0b9;--line:#2b3d46;--acc:#4fc3b8;--warn:#3b3218}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(70px + env(safe-area-inset-top,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 'IBM Plex Sans Arabic',Tahoma,sans-serif}
+button,input{font:inherit;color:inherit}button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 14px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;flex:none}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) 16px 14px;display:flex;gap:12px;align-items:center}
+#count{margin-inline-start:auto;color:var(--mute);font-size:14px}.prog{position:absolute;inset:auto 0 0;height:4px;background:var(--line)}#fill{display:block;height:100%;width:0;background:var(--acc)}
+aside{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));bottom:0;right:0;width:280px;background:var(--card);border-left:1px solid var(--line);padding:12px;overflow:auto;z-index:4}
+#q{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+nav a{display:flex;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;color:inherit;text-decoration:none}nav a[hidden]{display:none}
+nav a b{min-width:34px;font-family:var(--mono);color:var(--acc)}nav a span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:14px}
+nav a .i{visibility:hidden}nav a.ok .i{visibility:visible;color:var(--acc)}nav a.on,nav a:hover{background:var(--bg)}#menu{display:none}
+main{margin-right:280px;padding:20px;max-width:1240px}article,.intro{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:28px;min-width:0}
+h1{font-size:26px;margin:0 0 12px}h2{margin:0;font-size:24px}article header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.done[aria-pressed=true]{background:var(--acc);color:var(--card)}
+.term,.code{border-radius:10px;overflow:hidden;margin:14px 0;background:#f8fafb;border:1px solid var(--line)}.term{background:#0b1517;color:#d7f2e3;border-color:#263a3f}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:13px}.term .bar{background:#1b2b2f;border-color:#263a3f}.term button{background:#0b1517;color:#d7f2e3;border-color:#3a5258}.code{background:var(--bg)}
+pre{margin:0;padding:14px;overflow-x:auto;direction:ltr;text-align:left;font:14px/1.65 var(--mono);tab-size:8}.sys{color:#f2c66d}
+code{font-family:var(--mono);font-size:.9em;unicode-bidi:isolate}p code,td code,th code,li code{background:var(--bg);padding:0 4px;border-radius:4px}
+.com{color:var(--mute)}.str{color:#a4551c}.kw{color:var(--acc);font-weight:700}.num{color:#7a4bc4}.pre{color:#a02c6b}
+@media(prefers-color-scheme:dark){.str{color:#e7a56c}.num{color:#b99af0}.pre{color:#f08cc0}}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;font-weight:700;display:flex;justify-content:space-between;list-style:none}summary::-webkit-details-marker{display:none}details[open]>summary .i,.toggle[aria-expanded=true] .i{transform:rotate(180deg)}
+.tw{overflow-x:auto;margin:10px 0}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid var(--line);padding:6px 10px;vertical-align:top;text-align:start}th{background:var(--bg)}.lines td:first-child{min-width:170px}
+.warn{background:var(--warn);padding:10px 14px;border-radius:8px}.toggle{margin:10px 0}article footer{display:flex;justify-content:space-between;margin-top:18px}
+#up{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:10px;z-index:3}
+@media(max-width:860px){#menu{display:inline-flex}aside{transform:translateX(100%);visibility:hidden}body.open aside{transform:none;visibility:visible}main{margin:0;padding:10px}article,.intro{padding:14px}.top strong{font-size:14px}td,th{min-width:90px}}
+</style></head><body><svg hidden><symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h11v11H9zM5 15H4V4h11v1"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol></svg>
+<div class="top"><button id="menu" aria-label="قائمة البرامج"><svg class="i" aria-hidden="true"><use href="#i-menu"/></svg></button><strong>مختبر العمليات والخيوط</strong><span id="count"></span><div class="prog"><i id="fill"></i></div></div>
+<aside><input id="q" type="search" placeholder="رقم البرنامج أو كلمة مثل execv" aria-label="بحث"><nav><a href="#p1" data-n="1" data-s="إظهار كيف يتضاعف عدد العمليات مع كل fork متتالية: 1 ثم 2 ثم 4 ثم 8. #include &lt;stdio.h&gt;
+ int main( )
+{
+ printf(&quot; I am alone \n &quot;) ;
+ fork( );
+ printf(&quot; we are two \n &quot;) ;
+ fork( );
+ printf(&quot; we are four \n &quot;) ;
+ fork( );
+}"><b>1</b><span>إظهار كيف يتضاعف عدد العمليات مع كل fork متتالية: 1 ثم 2 ثم </span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p2" data-n="2" data-s="إنشاء عمليتين ثم أربع، مع حلقات تأخير تعطيك وقتاً لمراقبتها بالأمر ps من طرفية أخرى. #include &lt;stdio.h&gt;
+#define N 1000000000
+ int main( )
+{
+ int i;
+ printf(&quot; I am alone \n &quot;) ;
+ fork();
+ printf(&quot; we are two. do a ps in another terminal ! \n &quot;) ;
+ for (i=0 ; i&lt; N ; i++);
+ fork();
+ printf(&quot; we are four . do a ps in another terminal ! \n &quot;) ;
+for (i=0 ; i&lt; N ; i++);
+}"><b>2</b><span>إنشاء عمليتين ثم أربع، مع حلقات تأخير تعطيك وقتاً لمراقبتها </span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p3" data-n="3" data-s="التمييز بين الأب والابن عبر القيمة المعادة من fork، وطباعة PID وPPID لكل منهما. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(){
+ int n;
+ if ((n=fork()) == -1) {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n ==0)
+ {
+	printf(&quot;in the son process , fork value = %d \n&quot;, n);
+	printf(&quot;process son identification : %d \n&quot; ,getpid( ));
+	printf(&quot;parent process identification : %d \n&quot; ,getppid( ));
+	printf( &quot; end of the son process \n &quot; );
+ } else { 
+	printf(&quot;in the parent process , fork value = %d \n&quot;, n);
+	printf(&quot;parent process identification : % d \n&quot; , getpid( ));
+	printf(&quot;parent process identification of parent process : %d \n&quot; , getppid( ));
+	printf( &quot; end of the parent process \n &quot; );
+	}
+ }"><b>3</b><span>التمييز بين الأب والابن عبر القيمة المعادة من fork، وطباعة P</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p4" data-n="4" data-s="إثبات أن لكل من الأب والابن نسخة مستقلة من المتغيرات، مع أخذ i وj من سطر الأوامر (Command Line). #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define N 1000000000
+int main (int argc , char *argv[ ] )
+{
+ int n,i,j,k,l;
+ if (argc != 3){
+	printf (&quot;use :%s i ; j \n &quot; ,argv[ 0 ] );
+	exit(1);
+ }
+i= atoi (argv[1]);
+j= atoi (argv[2]);
+k=0;
+ printf ( &quot; i =%d \t j=%d \t k=%d \n &quot; , i , j , k );
+ if (( n = fork( )) == -1){
+	printf (&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n ==0)
+ {
+	printf (&quot; k val before prod %d \n &quot; , k );
+	i++;
+	k=i*j;
+	printf ( &quot; prod k of i = %d by j = %d k=%d\n &quot; , i , j ,k );
+	printf( &quot; end of the son process \n &quot; );
+ } else { 
+	for ( l=0 ; l &lt; N ; l++ );
+	printf (&quot; k value before adding %d\n &quot; , k );
+	i++; 
+	k= i+j ;
+	printf (&quot; adding k of i =%d and j=%d k=%d \n &quot; , i , j , k );
+	printf( &quot; end of the parent process \n &quot; );
+	}
+ }"><b>4</b><span>إثبات أن لكل من الأب والابن نسخة مستقلة من المتغيرات، مع أخذ</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p5" data-n="5" data-s="الأب يطبع رقمه ورقم أبيه وينتهي، بينما يتأخر الابن بحلقة ثم يطبع، فيصبح يتيماً (Orphan).تنبيه: كما هو مكتوب لا يُترجم الكود، لأن n = = 0 فيها مسافة بين علامتي المساواة، كما أن % \n ليست محدِّد تنسيق صالحاً. الشرح والخرج على المقصود: n == 0 و%d. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define N 1000000000
+int main() {
+int n , i ;
+if ((n= fork( ) ) == -1) {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+} 
+else if (n = = 0)
+{
+	
+	for ( i =0 ; i &lt; N ; i++ );
+	printf( &quot; son process identication ! % \n&quot; ,getpid());
+	printf( &quot; parent process identication ! % \n&quot; ,getppid());
+}else {
+
+	printf( &quot; parent process identication ! % \n&quot; ,getpid());
+	printf( &quot; parent process identication of parent process ! % \n&quot; ,getppid());
+	printf( &quot;End of parent process &quot;);
+ }
+}"><b>5</b><span>الأب يطبع رقمه ورقم أبيه وينتهي، بينما يتأخر الابن بحلقة ثم </span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p6" data-n="6" data-s="الابن ينام 5 ثوانٍ، فينتهي الأب قبله ويصبح الابن يتيماً. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main () {
+ int n ,m ;
+ if ((n =fork()) == -1)
+ {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n == 0)
+ {
+	sleep(5);
+	printf( &quot; son process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }else {
+	printf(&quot; parent process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }
+ }"><b>6</b><span>الابن ينام 5 ثوانٍ، فينتهي الأب قبله ويصبح الابن يتيماً.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p6-1" data-n="6-1" data-s="البرنامج 6 نفسه، لكن الأب ينتظر ابنه بـwait، فلا يصبح الابن يتيماً. # include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main () {
+ int n ,m ;
+ if ((n =fork()) == -1)
+ {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n == 0)
+ {
+	sleep(5);
+	printf( &quot; son process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }else {
+	printf(&quot; before wait pid %d of ppid %d \n &quot; , getpid( ) , getppid( ) );
+	wait(NULL);
+	printf(&quot; after wait pid %d of ppid %d \n &quot; , getpid( ) , getppid( ) );
+ }
+ }"><b>6-1</b><span>البرنامج 6 نفسه، لكن الأب ينتظر ابنه بـwait، فلا يصبح الابن </span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p7" data-n="7" data-s="الابن يخرج بقيمة 2، والأب يستقبلها عبر wait وWEXITSTATUS.  #include &lt;stdio.h&gt;
+ #include &lt;stdlib.h&gt;
+ #include &lt;sys/wait.h&gt;
+int main ( )
+{
+if ( fork( ) ==0){
+ printf ( &quot;son process pid %d \n&quot; ,getpid( ) );
+ exit(2);
+} else {
+ int m , n;
+ m = wait (&amp;n ) ;
+ printf ( &quot; end of process %d with return value of wait %d \n &quot; , m ,WEXITSTATUS(n));
+ }
+}"><b>7</b><span>الابن يخرج بقيمة 2، والأب يستقبلها عبر wait وWEXITSTATUS.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p8" data-n="8" data-s="الابن في حلقة لا نهائية، فيبقى الأب معلقاً في wait حتى يُقتل الابن. #include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+int main ( )
+  {
+	if ( fork() ==0){
+	printf ( &quot;son process pid %d \n&quot; ,getpid( ) );
+	for ( ; ; );
+  } else {
+	int m , n;
+	m = wait(&amp;n);
+	printf ( &quot; end of process %d with return value % d \n &quot; , m ,WEXITSTATUS(n));
+  }
+}"><b>8</b><span>الابن في حلقة لا نهائية، فيبقى الأب معلقاً في wait حتى يُقتل</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p9" data-n="9" data-s="استبدال البرنامج بالأمر ls -l عبر execl. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());
+	execl(&quot;/bin/ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);
+	printf(&quot;Not executte\n&quot;);
+}"><b>9</b><span>استبدال البرنامج بالأمر ls -l عبر execl.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p10" data-n="10" data-s="مثل البرنامج 9 لكن باستخدام execlp، التي تبحث عن ls في PATH. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());
+	execlp(&quot;ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);
+	printf(&quot;Not execute\n&quot;);
+}"><b>10</b><span>مثل البرنامج 9 لكن باستخدام execlp، التي تبحث عن ls في PATH.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p11" data-n="11" data-s="تنفيذ ls دون خيارات باستخدام execv ومصفوفة وسائط. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+char *par[2];
+par[0] =&quot;ls&quot;;
+par[1] =NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+if (execv(&quot;/bin/ls&quot;,par)==-1)
+	fprintf(stderr,&quot;Error exec\n&quot;);
+	printf(&quot;ls command was execute\n&quot;);
+}"><b>11</b><span>تنفيذ ls دون خيارات باستخدام execv ومصفوفة وسائط.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p12" data-n="12" data-s="execv مع الخيار -l. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+if (execv(&quot;/bin/ls&quot;,par)==-1)
+	fprintf(stderr,&quot;Error exec\n&quot;);
+	printf(&quot;ls command was execute\n&quot;);
+}"><b>12</b><span>execv مع الخيار -l.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p13" data-n="13" data-s="الابن ينفذ ls -l، والأب يبقى حياً وينام 5 ثوانٍ ثم يطبع. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+int n;
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+n = fork();
+if (n == -1) {fprintf(stderr, &quot;fork fail\n&quot;);
+			exit(3);}
+else if (n == 0) {
+		printf(&quot;I am child\n&quot;);
+		if (execv(&quot;/bin/ls&quot;,par) == -1)
+		fprintf(stderr, &quot;Error execv\n&quot;);
+   }
+else {
+	sleep(5);
+	printf(&quot;ls command was executed\n&quot;);
+}
+}"><b>13</b><span>الابن ينفذ ls -l، والأب يبقى حياً وينام 5 ثوانٍ ثم يطبع.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p14" data-n="14" data-s="مثل 13 لكن الأب يستخدم wait ويقرأ رقم الابن وحالة خروجه. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+int main() {
+int n, val ,status;
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+n = fork();
+if (n == -1) {fprintf(stderr, &quot;fork fail\n&quot;);
+			exit(3);}
+else if (n == 0) {
+		printf(&quot;I am child pid=%d\n&quot;,getpid());
+		if (execv(&quot;/bin/ls&quot;,par) == -1)
+		fprintf(stderr, &quot;Error execv\n&quot;);
+   }
+else {
+	val =wait(&amp;status);
+	printf(&quot;ls command was executed,val =%d, status=%d\n&quot;,val,WEXITSTATUS(status));
+}
+}"><b>14</b><span>مثل 13 لكن الأب يستخدم wait ويقرأ رقم الابن وحالة خروجه.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p15" data-n="15" data-s="الابن ينفذ ls -al بـexeclp، والأب ينتظره ثم يطبع. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main()
+{
+	int n,m,r ;
+if  (( n=fork()) == -1 )
+{	fprintf(stderr ,&quot;fork() has failed\n&quot;);
+	exit(1);
+}
+if (n == 0)
+{
+	r = execlp(&quot;ls&quot;,&quot;ls&quot;,&quot;-al&quot; ,NULL);
+	if (r == -1)
+	{
+		fprintf(stderr ,&quot;exec() has failed\n&quot;);
+		exit(1);
+	}
+}else 
+  {
+   wait(&amp;m) ;
+   printf(&quot;end exec\n&quot;);
+  }
+}"><b>15</b><span>الابن ينفذ ls -al بـexeclp، والأب ينتظره ثم يطبع.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p19" data-n="19" data-s="إنشاء خيط واحد وانتظاره. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFun(){
+	sleep(1);
+	printf(&quot;Printing form Thread\n&quot;);
+	return NULL;
+}
+int main(int argc , char *argv[]) {
+	pthread_t t_id;
+	printf(&quot;Before Threading\n&quot;);
+	pthread_create(&amp;t_id,NULL,myFun,NULL);
+	pthread_join(t_id,NULL);
+	printf(&quot;After Threading\n&quot;);
+	exit(0);
+}"><b>19</b><span>إنشاء خيط واحد وانتظاره.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p20" data-n="20" data-s="الخيط الرئيسي وخيط ثانٍ يطبعان معرّفيهما، والخيط الثاني يطبع 5 مرات. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFun(){
+
+	printf(&quot;I&#x27;m thread\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t thread_id;
+	pthread_t id=pthread_self();
+	printf(&quot;main thread id=%lu\n&quot;,id);
+	pthread_create(&amp;thread_id,NULL,myFun,NULL);
+	printf(&quot;in main after create thread id=%lu\n&quot;,id);
+	pthread_join(thread_id,NULL);
+	printf(&quot;After join\n&quot;);
+	exit(0);
+}"><b>20</b><span>الخيط الرئيسي وخيط ثانٍ يطبعان معرّفيهما، والخيط الثاني يطبع</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p21" data-n="21" data-s="خيطان يعملان معاً، كلٌّ يطبع 5 مرات. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFunThread1(){
+	printf(&quot;I&#x27;m thread1\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread1_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing Thread1..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+  void *myFunThread2(){
+	printf(&quot;I&#x27;m thread2\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread2_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing Thread2..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t thread_id1,thread_id2;
+	pthread_t id=pthread_self();
+	printf(&quot;main thread id=%lu\n&quot;,id);
+	pthread_create(&amp;thread_id1,NULL,myFunThread1,NULL);
+	pthread_create(&amp;thread_id2,NULL,myFunThread2,NULL);
+	printf(&quot;in main after creating two thread id=%lu\n&quot;,id);
+	pthread_join(thread_id1,NULL);
+	pthread_join(thread_id2,NULL);
+	printf(&quot;After join\n&quot;);
+	exit(0);
+}"><b>21</b><span>خيطان يعملان معاً، كلٌّ يطبع 5 مرات.</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p22" data-n="22" data-s="إنشاء 5 خيوط بحلقة ثم انتظارها.تنبيه: في سطر join مكتوب thread[t] والمصفوفة اسمها threads، فلا يُترجم الكود كما هو. الشرح والخرج على المقصود threads[t]. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+#define Num_thread 5
+
+void *PrintHello(){
+
+	printf(&quot;Hello from %lu\n&quot;,pthread_self());
+	sleep(1);
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t threads[Num_thread];
+	long t;
+	for (t=0; t&lt;Num_thread; t++){
+	printf(&quot;in main:Creating thread %ld\n&quot;,t);
+	pthread_create(&amp;threads[t],NULL,PrintHello,NULL);
+}
+for(t=0;t&lt;Num_thread;t++) pthread_join(thread[t],NULL);
+printf(&quot;all threads ended\n&quot;);
+pthread_exit(NULL);
+}"><b>22</b><span>إنشاء 5 خيوط بحلقة ثم انتظارها.تنبيه: في سطر join مكتوب thre</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a><a href="#p23" data-n="23" data-s="توزيع جمع الأعداد من 0 إلى 4999999 على 5 خيوط، لكل خيط مليون عدد. #include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+#define Num_threads 5
+
+void *Sum(void *index){
+
+	long m;
+	long sum=0;
+	m=(long)index;
+	long start= m*1000000;
+	long end = m*1000000+1000000;
+	printf(&quot;thread #%ld! start=%ld, end=%ld\n &quot;,m, start,end);
+	for (int i=start; i&lt;end; i++)  sum +=i;
+	printf(&quot;sum%ld=%ld\n&quot;, m, sum);
+	pthread_exit(NULL);
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t threads[Num_threads];
+	long t;
+	for (t =0; t &lt; Num_threads; t++){
+	printf(&quot;in main: Creating thread %ld\n&quot;,t);
+	pthread_create(&amp;threads[t],NULL,Sum,(void *)t);
+	}
+	pthread_exit(NULL);
+}"><b>23</b><span>توزيع جمع الأعداد من 0 إلى 4999999 على 5 خيوط، لكل خيط مليون</span><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></a></nav><p id="none" hidden>لا يوجد برنامج مطابق. جرّبي رقماً أو اسم دالة.</p></aside>
+<main><section class="intro"><h1>أكواد العمليات (Processes) والخيوط (Threads)</h1><details class="" open><summary>قبل البدء<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p><strong>عدد الأكواد المطلوبة: 21 كوداً</strong>، وهي: 1، 2، 3، 4، 5، 6، 6-1، 7، 8، 9، 10، 11، 12، 13، 14، 15، 19، 20، 21، 22، 23. (استُثنيت 16 و17 و18.)</p><p><strong>ملاحظات على الملف:</strong></p><ul><li>الملف كله داخل تعليق <code dir="ltr">/* ... */</code>، فانسخي كل برنامج وحده في ملف مستقل قبل ترجمته (Compile).</li><li>بعض الأكواد لا تتضمن <code dir="ltr">unistd.h</code> أو <code dir="ltr">sys/wait.h</code>، والمترجمات الحديثة (GCC 14 وما بعده) ترفض ذلك. يمكن الترجمة دون تعديل الكود بالأمر <code dir="ltr">gcc -fpermissive prog.c -o prog</code>، وأضيفي <code dir="ltr">-pthread</code> لبرامج الخيوط.</li><li>الكودان 5 و22 فيهما خطأ كتابي يمنع الترجمة كما هما. نبّهت إليه في موضعه، والخرج المكتوب هو الخرج المقصود.</li></ul><p><strong>افتراضات الخرج:</strong> التشغيل على Linux داخل الطرفية (Terminal). أرقام العمليات (PID) أمثلة: الصدفة (Shell) رقمها 900، وبرنامجنا 1000، وأول ابن 1001. الأرقام الحقيقية تختلف في كل تشغيل.</p></div></details><details class="" open><summary>أساسيات مشتركة<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">معناها</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code></td><td dir="auto">تضمين مكتبة الإدخال والإخراج (Standard I/O) التي فيها <code dir="ltr">printf</code> و<code dir="ltr">fprintf</code></td></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdlib.h&gt;</code></td><td dir="auto">المكتبة القياسية، فيها <code dir="ltr">exit</code> و<code dir="ltr">atoi</code></td></tr><tr><td dir="auto"><code dir="ltr">#include &lt;unistd.h&gt;</code></td><td dir="auto">دوال نظام Unix: <code dir="ltr">fork</code> و<code dir="ltr">getpid</code> و<code dir="ltr">getppid</code> و<code dir="ltr">sleep</code> و<code dir="ltr">exec</code></td></tr><tr><td dir="auto"><code dir="ltr">#include &lt;sys/wait.h&gt;</code></td><td dir="auto">فيها <code dir="ltr">wait</code> و<code dir="ltr">WEXITSTATUS</code></td></tr><tr><td dir="auto"><code dir="ltr">int main()</code></td><td dir="auto">نقطة بداية البرنامج، وتعيد عدداً صحيحاً (int)</td></tr><tr><td dir="auto"><code dir="ltr">{ }</code></td><td dir="auto">بداية كتلة التعليمات ونهايتها</td></tr><tr><td dir="auto"><code dir="ltr">\n</code> و<code dir="ltr">\t</code></td><td dir="auto">سطر جديد (Newline) ومسافة جدولة (Tab)</td></tr><tr><td dir="auto"><code dir="ltr">%d</code> و<code dir="ltr">%ld</code> و<code dir="ltr">%lu</code> و<code dir="ltr">%s</code></td><td dir="auto">مكان طباعة int، وlong، وunsigned long، ونص</td></tr></table></div><p><strong>العملية (Process):</strong> برنامج قيد التنفيذ، له ذاكرة خاصة ورقم PID.</p><p><strong>التفرع (fork):</strong> ينسخ العملية الحالية. تنشأ عملية ابن (Child) تتابع التنفيذ من التعليمة التي <strong>بعد</strong> <code dir="ltr">fork</code> تماماً. القيمة المعادة:</p><ul><li><code dir="ltr">0</code> داخل الابن.</li><li>رقم PID للابن (عدد موجب) داخل الأب (Parent).</li><li><code dir="ltr">-1</code> عند الفشل.</li></ul><p><strong>المخزن المؤقت (Buffer):</strong> <code dir="ltr">printf</code> لا تكتب على الشاشة فوراً. في الطرفية يُفرَّغ المخزن عند <code dir="ltr">\n</code> (Line Buffering). كثير من نصوص الملف تنتهي بـ <code dir="ltr">\n </code> (مسافة بعد السطر الجديد)، فتبقى هذه المسافة في المخزن وتظهر <strong>في أول السطر التالي</strong>. لذلك سترين أحياناً مسافتين في بداية السطر. و<code dir="ltr">fork</code> ينسخ المخزن بما فيه.</p><p><strong>ترتيب التنفيذ:</strong> بعد <code dir="ltr">fork</code> يقرر المجدول (Scheduler) من يعمل أولاً، فترتيب أسطر الأب والابن غير مضمون.</p></div></details><details class="" open><summary>عائلة exec: مقدمة للبرامج 9 إلى 15<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p><code dir="ltr">exec</code> <strong>تستبدل</strong> برنامج العملية الحالية ببرنامج آخر، مع بقاء الـPID نفسه. إذا نجحت <strong>لا تعود أبداً</strong>، فلا يُنفَّذ ما بعدها. وإذا فشلت تعيد -1.</p><div class="tw"><table><tr><th dir="auto">الدالة</th><th dir="auto">الوسائط</th><th dir="auto">البحث عن البرنامج</th></tr><tr><td dir="auto"><code dir="ltr">execl</code></td><td dir="auto">قائمة (list)</td><td dir="auto">بالمسار الكامل</td></tr><tr><td dir="auto"><code dir="ltr">execlp</code></td><td dir="auto">قائمة</td><td dir="auto">في متغير <code dir="ltr">PATH</code></td></tr><tr><td dir="auto"><code dir="ltr">execv</code></td><td dir="auto">مصفوفة (vector)</td><td dir="auto">بالمسار الكامل</td></tr></table></div><p>في كل الحالات الوسيط الأول هو اسم البرنامج (<code dir="ltr">argv[0]</code>)، وتنتهي الوسائط بـ<code dir="ltr">NULL</code>.</p><p><strong>محتوى خرج </strong><strong><code dir="ltr">ls</code></strong> يعتمد على المجلد الحالي. في الأمثلة نفترض مجلداً فيه ملفان فقط: <code dir="ltr">prog</code> و<code dir="ltr">prog.c</code>.</p></div></details><details class="" open><summary>الخيوط: مقدمة للبرامج 19 إلى 23<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p><strong>الخيط (Thread)</strong> مسار تنفيذ داخل العملية. خيوط العملية الواحدة <strong>تتشارك</strong> الذاكرة العامة والملفات المفتوحة ومخزن <code dir="ltr">printf</code>، ولكل خيط مكدس (Stack) ومتغيرات محلية خاصة.</p><div class="tw"><table><tr><th dir="auto">الدالة</th><th dir="auto">وظيفتها</th></tr><tr><td dir="auto"><code dir="ltr">pthread_t</code></td><td dir="auto">نوع معرّف الخيط</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;id, attr, func, arg)</code></td><td dir="auto">تنشئ خيطاً ينفذ <code dir="ltr">func(arg)</code>، و<code dir="ltr">NULL</code> لـattr تعني الخصائص الافتراضية</td></tr><tr><td dir="auto"><code dir="ltr">pthread_join(id, ret)</code></td><td dir="auto">تنتظر انتهاء خيط محدد، و<code dir="ltr">NULL</code> تعني تجاهل قيمته المعادة</td></tr><tr><td dir="auto"><code dir="ltr">pthread_self()</code></td><td dir="auto">معرّف الخيط الحالي</td></tr><tr><td dir="auto"><code dir="ltr">pthread_exit(val)</code></td><td dir="auto">تنهي الخيط الحالي فقط</td></tr></table></div><p>دالة الخيط ترجع مؤشراً عاماً <code dir="ltr">void *</code>. أرقام معرّفات الخيوط في الأمثلة افتراضية.</p></div></details><details class="" open><summary>خلاصة سريعة للمراجعة<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">السؤال</th><th dir="auto">الجواب</th></tr><tr><td dir="auto">قيمة fork في الابن وفي الأب</td><td dir="auto">0 في الابن، وPID الابن في الأب</td></tr><tr><td dir="auto">ماذا بعد exec ناجحة؟</td><td dir="auto">لا يُنفذ شيء من البرنامج القديم</td></tr><tr><td dir="auto">wait أم sleep لضمان الترتيب؟</td><td dir="auto">wait</td></tr><tr><td dir="auto">انتهاء الأب قبل الابن</td><td dir="auto">ابن يتيم (Orphan)</td></tr><tr><td dir="auto">انتهاء الابن دون wait من الأب</td><td dir="auto">ابن Zombie</td></tr><tr><td dir="auto">العمليات أم الخيوط تتشارك المتغيرات العامة؟</td><td dir="auto">الخيوط فقط</td></tr></table></div></div></details></section><article id="p1" data-n="1"><header><h2>البرنامج 1</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>إظهار كيف يتضاعف عدد العمليات مع كل <code dir="ltr">fork</code> متتالية: 1 ثم 2 ثم 4 ثم 8.</p></div><div class="code" dir="ltr"><div class="bar"><span>program1.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+ int main( )
+{
+ printf(&quot; I am alone \n &quot;) ;
+ fork( );
+ printf(&quot; we are two \n &quot;) ;
+ fork( );
+ printf(&quot; we are four \n &quot;) ;
+ fork( );
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> I am alone 
+  we are two 
+  we are two 
+  we are four 
+  we are four 
+  we are four 
+  we are four </pre></div><p class="warn"><strong>احتمالات الخرج:</strong> أسطر العمليات قد تتداخل: مثلاً قد يظهر سطر four قبل سطر two الثاني. المضمون: alone أولاً، وعدد الأسطر 1 ثم 2 ثم 4 (في الطرفية).</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>المجموع 7 أسطر = 1 + 2 + 4. الـ <code dir="ltr">fork</code> الأخيرة تنشئ 4 عمليات لا تطبع أي سطر لأنه لا توجد <code dir="ltr">printf</code> بعدها. قد تتداخل الأسطر مع مؤشر الأوامر (Prompt) لأن الأب لا ينتظر أبناءه.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code></td><td dir="auto">لاستخدام <code dir="ltr">printf</code></td></tr><tr><td dir="auto"><code dir="ltr">int main( )</code> و<code dir="ltr">{</code></td><td dir="auto">بداية البرنامج بعملية واحدة، نسميها P0</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; I am alone \n &quot;);</code></td><td dir="auto">تطبع P0 وحدها الرسالة، وتبقى المسافة الأخيرة في المخزن</td></tr><tr><td dir="auto"><code dir="ltr">fork( );</code> الأولى</td><td dir="auto">تنشأ P1 نسخة عن P0. القيمة المعادة لا تُخزَّن، فكلتاهما تنفذ الكود نفسه</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; we are two \n &quot;);</code></td><td dir="auto">تنفذها P0 وP1، فيظهر السطر مرتين</td></tr><tr><td dir="auto"><code dir="ltr">fork( );</code> الثانية</td><td dir="auto">P0 تلد P2، وP1 تلد P3. المجموع 4</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; we are four \n &quot;);</code></td><td dir="auto">تنفذها 4 عمليات، فيظهر السطر 4 مرات</td></tr><tr><td dir="auto"><code dir="ltr">fork( );</code> الثالثة</td><td dir="auto">كل عملية من الأربع تلد ابناً. المجموع 8</td></tr><tr><td dir="auto"><code dir="ltr">}</code></td><td dir="auto">تنتهي العمليات الثماني، ويُفرَّغ ما بقي في مخازنها (مسافة فقط)</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الخطوة</th><th dir="auto">العمليات قبلها</th><th dir="auto">العمليات بعدها</th><th dir="auto">أسطر مطبوعة</th></tr><tr><td dir="auto">printf الأولى</td><td dir="auto">1</td><td dir="auto">1</td><td dir="auto">1</td></tr><tr><td dir="auto">fork 1</td><td dir="auto">1</td><td dir="auto">2 (P0, P1)</td><td dir="auto">0</td></tr><tr><td dir="auto">printf الثانية</td><td dir="auto">2</td><td dir="auto">2</td><td dir="auto">2</td></tr><tr><td dir="auto">fork 2</td><td dir="auto">2</td><td dir="auto">4 (P0 إلى P3)</td><td dir="auto">0</td></tr><tr><td dir="auto">printf الثالثة</td><td dir="auto">4</td><td dir="auto">4</td><td dir="auto">4</td></tr><tr><td dir="auto">fork 3</td><td dir="auto">4</td><td dir="auto">8 (P0 إلى P7)</td><td dir="auto">0</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>System Call (استدعاء نظام): طلب خدمة من نواة النظام، مثل <code dir="ltr">fork</code>.</li><li>Process Tree (شجرة العمليات): P0 أبناؤها P1 وP2 وP4، وP1 أبناؤها P3 وP5، وP2 ابنها P6، وP3 ابنها P7.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>n من <code dir="ltr">fork</code> المتتالية تعطي 2ⁿ عملية، منها 2ⁿ − 1 أبناء.</li><li><strong>إذا وُجّه الخرج إلى ملف</strong> (<code dir="ltr">./prog &gt; out.txt</code>) يصبح التخزين كاملاً (Full Buffering)، فتُنسخ النصوص مع كل <code dir="ltr">fork</code>، ويظهر <strong>24 سطراً</strong>: كل رسالة 8 مرات.</li><li>لو حُذف <code dir="ltr">\n</code> من النصوص يتكرر الخرج حتى في الطرفية.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p2" data-n="2"><header><h2>البرنامج 2</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>إنشاء عمليتين ثم أربع، مع حلقات تأخير تعطيك وقتاً لمراقبتها بالأمر <code dir="ltr">ps</code> من طرفية أخرى.</p></div><div class="code" dir="ltr"><div class="bar"><span>program2.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#define N 1000000000
+ int main( )
+{
+ int i;
+ printf(&quot; I am alone \n &quot;) ;
+ fork();
+ printf(&quot; we are two. do a ps in another terminal ! \n &quot;) ;
+ for (i=0 ; i&lt; N ; i++);
+ fork();
+ printf(&quot; we are four . do a ps in another terminal ! \n &quot;) ;
+for (i=0 ; i&lt; N ; i++);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> I am alone 
+  we are two. do a ps in another terminal ! 
+  we are two. do a ps in another terminal ! 
+  we are four . do a ps in another terminal ! 
+  we are four . do a ps in another terminal ! 
+  we are four . do a ps in another terminal ! 
+  we are four . do a ps in another terminal ! </pre></div><p class="warn"><strong>احتمالات الخرج:</strong> ترتيب أسطر العمليات غير ثابت، وقد يظهر سطر four قبل أن تطبع العملية الأخرى سطر two. الأعداد 1 و2 و4 ثابتة في الطرفية.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>1 + 2 + 4 = 7 أسطر. يفصل بين المجموعتين تأخير ملحوظ (ثوانٍ حسب سرعة المعالج). خلاله يعرض <code dir="ltr">ps</code> عمليتين بالاسم نفسه، ثم أربعاً.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code></td><td dir="auto">مكتبة الإخراج</td></tr><tr><td dir="auto"><code dir="ltr">#define N 1000000000</code></td><td dir="auto">ثابت (Macro): يستبدل المعالج الأولي كل N بمليار</td></tr><tr><td dir="auto"><code dir="ltr">int main( )</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">int i;</code></td><td dir="auto">عداد صحيح للحلقات</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; I am alone \n &quot;);</code></td><td dir="auto">تطبعها العملية الأصلية</td></tr><tr><td dir="auto"><code dir="ltr">fork();</code></td><td dir="auto">تصبح العمليات 2</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; we are two. do a ps ... \n &quot;);</code></td><td dir="auto">تطبعها العمليتان</td></tr><tr><td dir="auto"><code dir="ltr">for (i=0 ; i&lt; N ; i++);</code></td><td dir="auto">حلقة فارغة بسبب <code dir="ltr">;</code>: تبدأ i من 0 وتزيد حتى N، دون أي عمل سوى استهلاك الوقت</td></tr><tr><td dir="auto"><code dir="ltr">fork();</code></td><td dir="auto">تصبح العمليات 4</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; we are four . do a ps ... \n &quot;);</code></td><td dir="auto">تطبعها الأربع</td></tr><tr><td dir="auto"><code dir="ltr">for (i=0 ; i&lt; N ; i++);</code></td><td dir="auto">تأخير ثانٍ قبل انتهاء العمليات</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">المرحلة</th><th dir="auto">عدد العمليات</th><th dir="auto">قيمة i</th></tr><tr><td dir="auto">قبل fork الأولى</td><td dir="auto">1</td><td dir="auto">غير معرفة</td></tr><tr><td dir="auto">بعد fork الأولى</td><td dir="auto">2</td><td dir="auto">غير معرفة</td></tr><tr><td dir="auto">بعد الحلقة الأولى (مليار تكرار)</td><td dir="auto">2</td><td dir="auto">1000000000 في كلتيهما</td></tr><tr><td dir="auto">بعد fork الثانية</td><td dir="auto">4</td><td dir="auto">1000000000</td></tr><tr><td dir="auto">بعد الحلقة الثانية</td><td dir="auto">4</td><td dir="auto">من 0 حتى 1000000000 من جديد</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Busy Waiting (الانتظار المشغول): تأخير يستهلك المعالج، بعكس <code dir="ltr">sleep</code>.</li><li>Macro (ماكرو): استبدال نصي قبل الترجمة.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>انتبهي للفاصلة المنقوطة بعد <code dir="ltr">for</code>: لو حُذفت هنا قبل <code dir="ltr">fork</code> لتكررت <code dir="ltr">fork</code> مليار مرة (قنبلة تفرع Fork Bomb).</li><li>الترجمة مع التحسين <code dir="ltr">-O2</code> قد تحذف الحلقة الفارغة فيختفي التأخير.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p3" data-n="3"><header><h2>البرنامج 3</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>التمييز بين الأب والابن عبر القيمة المعادة من <code dir="ltr">fork</code>، وطباعة PID وPPID لكل منهما.</p></div><div class="code" dir="ltr"><div class="bar"><span>program3.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main(){
+ int n;
+ if ((n=fork()) == -1) {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n ==0)
+ {
+	printf(&quot;in the son process , fork value = %d \n&quot;, n);
+	printf(&quot;process son identification : %d \n&quot; ,getpid( ));
+	printf(&quot;parent process identification : %d \n&quot; ,getppid( ));
+	printf( &quot; end of the son process \n &quot; );
+ } else { 
+	printf(&quot;in the parent process , fork value = %d \n&quot;, n);
+	printf(&quot;parent process identification : % d \n&quot; , getpid( ));
+	printf(&quot;parent process identification of parent process : %d \n&quot; , getppid( ));
+	printf( &quot; end of the parent process \n &quot; );
+	}
+ }</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>in the parent process , fork value = 1001 
+parent process identification :  1000 
+parent process identification of parent process : 900 
+ end of the parent process 
+ in the son process , fork value = 0 
+process son identification : 1001 
+parent process identification : 1000 
+ end of the son process </pre></div><p>(بافتراض أن الأب طبع أولاً)</p><p class="warn"><strong>احتمالات الخرج:</strong> قد تظهر كتلة الابن قبل الأب أو تتداخل الأسطر. وإذا انتهى الأب أولاً يصبح PPID للابن 1 أو رقم عملية مشرفة.</p><div class="term" dir="ltr"><div class="bar"><span dir="rtl">ترتيب محتمل آخر</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> in the son process , fork value = 0 
+process son identification : 1001 
+parent process identification : 1000 
+ end of the son process 
+in the parent process , fork value = 1001 
+parent process identification :  1000 
+parent process identification of parent process : 900 
+ end of the parent process </pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>كل عملية تدخل فرعاً واحداً فقط من <code dir="ltr">if</code>. المسافتان قبل 1000 سببهما المسافة في النص مع <code dir="ltr">% d</code>. قد يظهر الابن قبل الأب.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code> و<code dir="ltr">&lt;stdlib.h&gt;</code></td><td dir="auto">للطباعة ولـ <code dir="ltr">exit</code></td></tr><tr><td dir="auto"><code dir="ltr">int main(){</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">int n;</code></td><td dir="auto">لتخزين نتيجة <code dir="ltr">fork</code></td></tr><tr><td dir="auto"><code dir="ltr">if ((n=fork()) == -1)</code></td><td dir="auto">تُنفَّذ <code dir="ltr">fork</code>، ثم تُخزَّن النتيجة في n، ثم تُقارن بـ -1</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;stderr , fork has failed \n&quot;);</code></td><td dir="auto">رسالة الفشل (كلمة stderr هنا مجرد نص مطبوع)</td></tr><tr><td dir="auto"><code dir="ltr">exit(1);</code></td><td dir="auto">إنهاء البرنامج برمز خطأ 1</td></tr><tr><td dir="auto"><code dir="ltr">else if (n ==0)</code></td><td dir="auto">هذا الفرع ينفذه الابن فقط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in the son process , fork value = %d \n&quot;, n);</code></td><td dir="auto">يطبع n = 0</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;process son identification : %d \n&quot;, getpid());</code></td><td dir="auto"><code dir="ltr">getpid</code> تعيد رقم العملية نفسها</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;parent process identification : %d \n&quot;, getppid());</code></td><td dir="auto"><code dir="ltr">getppid</code> تعيد رقم الأب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of the son process \n &quot;);</code></td><td dir="auto">رسالة نهاية الابن</td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">ينفذه الأب لأن n موجب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in the parent process , fork value = %d \n&quot;, n);</code></td><td dir="auto">n هنا هو PID الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;parent process identification : % d \n&quot;, getpid());</code></td><td dir="auto"><code dir="ltr">% d</code> تضيف مسافة قبل العدد الموجب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;parent process identification of parent process : %d \n&quot;, getppid());</code></td><td dir="auto">رقم أب الأب، أي الصدفة</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of the parent process \n &quot;);</code></td><td dir="auto">رسالة نهاية الأب</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">العملية</th><th dir="auto">n</th><th dir="auto">الشرط <code dir="ltr">n==-1</code></th><th dir="auto">الشرط <code dir="ltr">n==0</code></th><th dir="auto">getpid</th><th dir="auto">getppid</th></tr><tr><td dir="auto">الأب</td><td dir="auto">1001</td><td dir="auto">خطأ</td><td dir="auto">خطأ (ينفذ else)</td><td dir="auto">1000</td><td dir="auto">900</td></tr><tr><td dir="auto">الابن</td><td dir="auto">0</td><td dir="auto">خطأ</td><td dir="auto">صحيح</td><td dir="auto">1001</td><td dir="auto">1000</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>PID (معرّف العملية) وPPID (معرّف العملية الأب).</li><li>Orphan Process (عملية يتيمة): ابن انتهى أبوه قبله، فتتبناه عملية <code dir="ltr">init</code> أو عملية مشرفة (Subreaper).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>الأقواس في <code dir="ltr">(n=fork()) == -1</code> ضرورية، وإلا خُزنت نتيجة المقارنة في n.</li><li>لو انتهى الأب قبل أن ينفذ الابن <code dir="ltr">getppid</code> فسيظهر رقم غير 1000 (غالباً 1).</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p4" data-n="4"><header><h2>البرنامج 4</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>إثبات أن لكل من الأب والابن <strong>نسخة مستقلة</strong> من المتغيرات، مع أخذ i وj من سطر الأوامر (Command Line).</p></div><div class="code" dir="ltr"><div class="bar"><span>program4.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define N 1000000000
+int main (int argc , char *argv[ ] )
+{
+ int n,i,j,k,l;
+ if (argc != 3){
+	printf (&quot;use :%s i ; j \n &quot; ,argv[ 0 ] );
+	exit(1);
+ }
+i= atoi (argv[1]);
+j= atoi (argv[2]);
+k=0;
+ printf ( &quot; i =%d \t j=%d \t k=%d \n &quot; , i , j , k );
+ if (( n = fork( )) == -1){
+	printf (&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n ==0)
+ {
+	printf (&quot; k val before prod %d \n &quot; , k );
+	i++;
+	k=i*j;
+	printf ( &quot; prod k of i = %d by j = %d k=%d\n &quot; , i , j ,k );
+	printf( &quot; end of the son process \n &quot; );
+ } else { 
+	for ( l=0 ; l &lt; N ; l++ );
+	printf (&quot; k value before adding %d\n &quot; , k );
+	i++; 
+	k= i+j ;
+	printf (&quot; adding k of i =%d and j=%d k=%d \n &quot; , i , j , k );
+	printf( &quot; end of the parent process \n &quot; );
+	}
+ }</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre><span class="sys">$ ./prog4 2 3</span>
+ i =2    j=3     k=0 
+  k val before prod 0 
+  prod k of i = 3 by j = 3 k=9
+  end of the son process 
+  k value before adding 0
+  adding k of i =3 and j=3 k=6 
+  end of the parent process </pre></div><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>use :./prog4 i ; j </pre></div><p>عند إدخال خاطئ مثل <code dir="ltr">./prog4 2</code>:</p><p class="warn"><strong>احتمالات الخرج:</strong> الابن أولاً هو الغالب بسبب حلقة تأخير الأب، لكنه غير مضمون.</p><div class="term" dir="ltr"><div class="bar"><span dir="rtl">ترتيب محتمل آخر</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre><span class="sys">$ ./prog4 2 3</span>
+ i =2    j=3     k=0 
+  k value before adding 0
+  adding k of i =3 and j=3 k=6 
+  end of the parent process 
+  k val before prod 0 
+  prod k of i = 3 by j = 3 k=9
+  end of the son process </pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الأب لا يرى k = 9 ولا زيادة i التي حدثت في الابن: حسب 2+1 = 3 من قيمته الأصلية. سطر القيم الأولى يظهر مرة واحدة لأنه قبل <code dir="ltr">fork</code>.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">#define N 1000000000</code></td><td dir="auto">المكتبات وثابت التأخير</td></tr><tr><td dir="auto"><code dir="ltr">int main (int argc , char *argv[ ] )</code></td><td dir="auto"><code dir="ltr">argc</code> عدد الوسائط مع اسم البرنامج، و<code dir="ltr">argv</code> مصفوفة نصوصها</td></tr><tr><td dir="auto"><code dir="ltr">int n,i,j,k,l;</code></td><td dir="auto">n لنتيجة fork، وi وj للمدخلين، وk للناتج، وl عداد</td></tr><tr><td dir="auto"><code dir="ltr">if (argc != 3)</code></td><td dir="auto">يشترط وسيطين بعد اسم البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;use :%s i ; j \n &quot;, argv[0]);</code></td><td dir="auto">طريقة الاستخدام، و<code dir="ltr">argv[0]</code> اسم البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">exit(1);</code></td><td dir="auto">خروج عند خطأ الإدخال</td></tr><tr><td dir="auto"><code dir="ltr">i= atoi(argv[1]);</code></td><td dir="auto"><code dir="ltr">atoi</code> تحول النص إلى عدد (ASCII to Integer)</td></tr><tr><td dir="auto"><code dir="ltr">j= atoi(argv[2]);</code></td><td dir="auto">تحويل الوسيط الثاني</td></tr><tr><td dir="auto"><code dir="ltr">k=0;</code></td><td dir="auto">قيمة ابتدائية</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; i =%d \t j=%d \t k=%d \n &quot;, i, j, k);</code></td><td dir="auto">طباعة القيم قبل التفرع</td></tr><tr><td dir="auto"><code dir="ltr">if ((n = fork()) == -1)</code> ثم <code dir="ltr">exit(1)</code></td><td dir="auto">التفرع وفحص الفشل</td></tr><tr><td dir="auto"><code dir="ltr">else if (n ==0)</code></td><td dir="auto">فرع الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; k val before prod %d \n &quot;, k);</code></td><td dir="auto">يطبع k = 0</td></tr><tr><td dir="auto"><code dir="ltr">i++;</code></td><td dir="auto">تزيد i في الابن فقط</td></tr><tr><td dir="auto"><code dir="ltr">k=i*j;</code></td><td dir="auto">ضرب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; prod k of i = %d by j = %d k=%d\n &quot;, i, j, k);</code></td><td dir="auto">طباعة ناتج الضرب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of the son process \n &quot;);</code></td><td dir="auto">نهاية الابن</td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">فرع الأب</td></tr><tr><td dir="auto"><code dir="ltr">for ( l=0 ; l &lt; N ; l++ );</code></td><td dir="auto">تأخير ليعمل الابن أولاً غالباً</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; k value before adding %d\n &quot;, k);</code></td><td dir="auto">k ما زال 0 عند الأب</td></tr><tr><td dir="auto"><code dir="ltr">i++;</code></td><td dir="auto">تزيد نسخة الأب من i</td></tr><tr><td dir="auto"><code dir="ltr">k= i+j ;</code></td><td dir="auto">جمع</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; adding k of i =%d and j=%d k=%d \n &quot;, i, j, k);</code></td><td dir="auto">طباعة ناتج الجمع</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of the parent process \n &quot;);</code></td><td dir="auto">نهاية الأب</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>مثال الإدخال: <code dir="ltr">./prog4 2 3</code>، أي argc = 3.</p><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الأب i, j, k</th><th dir="auto">الابن i, j, k</th></tr><tr><td dir="auto">بعد atoi وk=0</td><td dir="auto">2, 3, 0</td><td dir="auto">لم يُنشأ</td></tr><tr><td dir="auto">بعد fork</td><td dir="auto">2, 3, 0</td><td dir="auto">2, 3, 0</td></tr><tr><td dir="auto">الابن: i++</td><td dir="auto">2, 3, 0</td><td dir="auto">3, 3, 0</td></tr><tr><td dir="auto">الابن: k=i*j</td><td dir="auto">2, 3, 0</td><td dir="auto">3, 3, 9</td></tr><tr><td dir="auto">الأب: i++</td><td dir="auto">3, 3, 0</td><td dir="auto">3, 3, 9</td></tr><tr><td dir="auto">الأب: k=i+j</td><td dir="auto">3, 3, 6</td><td dir="auto">3, 3, 9</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Command Line Arguments (وسائط سطر الأوامر).</li><li>Separate Address Space (فضاء عناوين مستقل): لا مشاركة للمتغيرات بين العمليات.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>حلقة التأخير لا تضمن الترتيب، الضمان يكون بـ <code dir="ltr">wait</code>.</li><li><code dir="ltr">atoi</code> تعيد 0 للنص غير الرقمي.</li><li>تغيير المدخلين إلى a وb يعطي: ضرب <code dir="ltr">(a+1)*b</code> وجمع <code dir="ltr">(a+1)+b</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p5" data-n="5"><header><h2>البرنامج 5</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الأب يطبع رقمه ورقم أبيه وينتهي، بينما يتأخر الابن بحلقة ثم يطبع، فيصبح <strong>يتيماً (Orphan)</strong>.</p><p><strong>تنبيه:</strong> كما هو مكتوب لا يُترجم الكود، لأن <code dir="ltr">n = = 0</code> فيها مسافة بين علامتي المساواة، كما أن <code dir="ltr">% \n</code> ليست محدِّد تنسيق صالحاً. الشرح والخرج على المقصود: <code dir="ltr">n == 0</code> و<code dir="ltr">%d</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program5.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define N 1000000000
+int main() {
+int n , i ;
+if ((n= fork( ) ) == -1) {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+} 
+else if (n = = 0)
+{
+	
+	for ( i =0 ; i &lt; N ; i++ );
+	printf( &quot; son process identication ! % \n&quot; ,getpid());
+	printf( &quot; parent process identication ! % \n&quot; ,getppid());
+}else {
+
+	printf( &quot; parent process identication ! % \n&quot; ,getpid());
+	printf( &quot; parent process identication of parent process ! % \n&quot; ,getppid());
+	printf( &quot;End of parent process &quot;);
+ }
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> parent process identication ! 1000 
+ parent process identication of parent process ! 900 
+End of parent process $  son process identication ! 1001 
+ parent process identication ! 1 </pre></div><p class="warn"><strong>احتمالات الخرج:</strong> ترتيب الأب ثم الابن هو الغالب لا المضمون، وPPID للابن قد يكون 1 أو رقم عملية مشرفة.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الرمز <code dir="ltr">$</code> هو مؤشر الصدفة، وقد ظهر لأن الأب انتهى. التصق بعبارة النهاية لعدم وجود <code dir="ltr">\n</code>. ثم يطبع الابن بعده، ويكون أبوه قد أصبح <code dir="ltr">init</code> (رقم 1)، أو عملية مشرفة برقم آخر في بعض أنظمة سطح المكتب.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code></td><td dir="auto">مكتبتا الإخراج و<code dir="ltr">exit</code></td></tr><tr><td dir="auto"><code dir="ltr">#define N 1000000000</code></td><td dir="auto">عدد تكرارات التأخير</td></tr><tr><td dir="auto"><code dir="ltr">int main() {</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">int n , i ;</code></td><td dir="auto">n لنتيجة fork، وi عداد</td></tr><tr><td dir="auto"><code dir="ltr">if ((n= fork()) == -1)</code></td><td dir="auto">تفرع وفحص الفشل</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;stderr , fork has failed \n&quot;); exit(1);</code></td><td dir="auto">رسالة الخطأ ثم الخروج</td></tr><tr><td dir="auto"><code dir="ltr">else if (n = = 0)</code></td><td dir="auto">فرع الابن</td></tr><tr><td dir="auto"><code dir="ltr">for ( i =0 ; i &lt; N ; i++ );</code></td><td dir="auto">تأخير يجعل الأب ينتهي أولاً</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; son process identication ! % \n&quot;, getpid());</code></td><td dir="auto">رقم الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; parent process identication ! % \n&quot;, getppid());</code></td><td dir="auto">رقم الأب كما يراه الابن <strong>لحظة التنفيذ</strong></td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">فرع الأب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; parent process identication ! % \n&quot;, getpid());</code></td><td dir="auto">رقم الأب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; parent process identication of parent process ! % \n&quot;, getppid());</code></td><td dir="auto">رقم الصدفة</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;End of parent process &quot;);</code></td><td dir="auto">لا يوجد <code dir="ltr">\n</code>، فيُطبع عند انتهاء الأب دون نزول سطر</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">الأب (1000)</th><th dir="auto">الابن (1001)</th></tr><tr><td dir="auto">بعد fork</td><td dir="auto">n = 1001</td><td dir="auto">n = 0</td></tr><tr><td dir="auto">مباشرة</td><td dir="auto">يطبع 3 رسائل</td><td dir="auto">i يزداد من 0</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">ينتهي</td><td dir="auto">ما زال في الحلقة، وأبوه يتغير</td></tr><tr><td dir="auto">بعد N تكرار</td><td dir="auto">غير موجود</td><td dir="auto">i = N، فيطبع رسالتين</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Orphan Process (العملية اليتيمة).</li><li>Reparenting (إعادة تعيين الأب).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو أضيف <code dir="ltr">wait(NULL)</code> عند الأب قبل الطباعة، يطبع الابن أولاً ويبقى PPID = 1000.</li><li><code dir="ltr">getppid</code> تعطي الأب الحالي، لا الأب الأصلي بالضرورة.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p6" data-n="6"><header><h2>البرنامج 6</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الابن ينام 5 ثوانٍ، فينتهي الأب قبله ويصبح الابن يتيماً.</p></div><div class="code" dir="ltr"><div class="bar"><span>program6.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main () {
+ int n ,m ;
+ if ((n =fork()) == -1)
+ {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n == 0)
+ {
+	sleep(5);
+	printf( &quot; son process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }else {
+	printf(&quot; parent process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }
+ }</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> parent process 1000 of parent 900 
+ $  son process 1001 of parent 1 </pre></div><p class="warn"><strong>احتمالات الخرج:</strong> الأب أولاً عملياً بسبب sleep. رقم الأب الجديد للابن يختلف حسب النظام.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>المسافة قبل <code dir="ltr">$</code> هي الباقية في مخزن الأب بعد <code dir="ltr">\n</code>. يظهر سطر الابن بعد 5 ثوانٍ، بعد أن عاد مؤشر الأوامر.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code> و<code dir="ltr">&lt;stdlib.h&gt;</code></td><td dir="auto">المكتبات</td></tr><tr><td dir="auto"><code dir="ltr">int main () {</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">int n ,m ;</code></td><td dir="auto">n لنتيجة fork، وm غير مستخدم</td></tr><tr><td dir="auto"><code dir="ltr">if ((n =fork()) == -1)</code></td><td dir="auto">تفرع وفحص</td></tr><tr><td dir="auto"><code dir="ltr">printf(...); exit(1);</code></td><td dir="auto">معالجة الفشل</td></tr><tr><td dir="auto"><code dir="ltr">else if (n == 0)</code></td><td dir="auto">فرع الابن</td></tr><tr><td dir="auto"><code dir="ltr">sleep(5);</code></td><td dir="auto">يتوقف الابن 5 ثوانٍ دون استهلاك المعالج</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; son process %d of parent %d \n &quot;, getpid(), getppid());</code></td><td dir="auto">رقم الابن ورقم أبيه الحالي</td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">فرع الأب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; parent process %d of parent %d \n &quot;, getpid(), getppid());</code></td><td dir="auto">رقم الأب ورقم الصدفة</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">0 ثانية</td><td dir="auto">n = 1001، يطبع وينتهي</td><td dir="auto">n = 0، ينام</td></tr><tr><td dir="auto">5 ثوانٍ</td><td dir="auto">منتهٍ</td><td dir="auto">يستيقظ ويطبع، وPPID = 1</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li><code dir="ltr">sleep</code> (إيقاف مؤقت): العملية في حالة انتظار (Waiting/Sleeping).</li><li>Orphan (يتيمة).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو انتقل <code dir="ltr">sleep</code> إلى الأب يطبع الابن أولاً، ويظهر أبوه 1000.</li><li>رقم 1 قد يختلف إن وُجدت عملية مشرفة.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p6-1" data-n="6-1"><header><h2>البرنامج 6-1</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>البرنامج 6 نفسه، لكن الأب ينتظر ابنه بـ<code dir="ltr">wait</code>، فلا يصبح الابن يتيماً.</p></div><div class="code" dir="ltr"><div class="bar"><span>program6-1.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c"># include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+int main () {
+ int n ,m ;
+ if ((n =fork()) == -1)
+ {
+	printf(&quot;stderr , fork has failed \n&quot;);
+	exit(1); 
+ }
+ else if (n == 0)
+ {
+	sleep(5);
+	printf( &quot; son process %d of parent %d \n &quot; , getpid( ) , getppid( ) );
+ }else {
+	printf(&quot; before wait pid %d of ppid %d \n &quot; , getpid( ) , getppid( ) );
+	wait(NULL);
+	printf(&quot; after wait pid %d of ppid %d \n &quot; , getpid( ) , getppid( ) );
+ }
+ }</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> before wait pid 1000 of ppid 900 
+ son process 1001 of parent 1000 
+  after wait pid 1000 of ppid 900 </pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الترتيب هنا <strong>مضمون</strong> بفضل <code dir="ltr">wait</code>. السطر الأخير فيه مسافتان: واحدة باقية في مخزن الأب وواحدة من النص.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr"># include &lt;stdio.h&gt;</code> و<code dir="ltr">&lt;stdlib.h&gt;</code></td><td dir="auto">المكتبات</td></tr><tr><td dir="auto"><code dir="ltr">int main () {</code> و<code dir="ltr">int n ,m ;</code></td><td dir="auto">البداية والمتغيرات</td></tr><tr><td dir="auto"><code dir="ltr">if ((n =fork()) == -1)</code> ثم <code dir="ltr">printf</code> و<code dir="ltr">exit(1)</code></td><td dir="auto">التفرع ومعالجة الفشل</td></tr><tr><td dir="auto"><code dir="ltr">else if (n == 0)</code></td><td dir="auto">فرع الابن</td></tr><tr><td dir="auto"><code dir="ltr">sleep(5);</code></td><td dir="auto">ينام الابن 5 ثوانٍ</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; son process %d of parent %d \n &quot;, ...)</code></td><td dir="auto">يطبع رقمه ورقم أبيه</td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">فرع الأب</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; before wait pid %d of ppid %d \n &quot;, ...)</code></td><td dir="auto">قبل الانتظار</td></tr><tr><td dir="auto"><code dir="ltr">wait(NULL);</code></td><td dir="auto">يتوقف الأب حتى ينتهي أحد أبنائه. <code dir="ltr">NULL</code> تعني أنه لا يريد حالة الخروج</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; after wait pid %d of ppid %d \n &quot;, ...)</code></td><td dir="auto">بعد انتهاء الابن</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">0</td><td dir="auto">يطبع before ثم يتعطل في wait</td><td dir="auto">ينام</td></tr><tr><td dir="auto">5 ثوانٍ</td><td dir="auto">ما زال متعطلاً</td><td dir="auto">يطبع وينتهي</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">يعود من wait ويطبع after</td><td dir="auto">منتهٍ</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Synchronization (المزامنة) بين الأب والابن.</li><li>Blocking Call (استدعاء معطِّل).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li><code dir="ltr">wait</code> عند عملية بلا أبناء تعيد -1 فوراً.</li><li>قارني مع البرنامج 6: PPID للابن هنا 1000 لا 1.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p7" data-n="7"><header><h2>البرنامج 7</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الابن يخرج بقيمة 2، والأب يستقبلها عبر <code dir="ltr">wait</code> و<code dir="ltr">WEXITSTATUS</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program7.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c"> #include &lt;stdio.h&gt;
+ #include &lt;stdlib.h&gt;
+ #include &lt;sys/wait.h&gt;
+int main ( )
+{
+if ( fork( ) ==0){
+ printf ( &quot;son process pid %d \n&quot; ,getpid( ) );
+ exit(2);
+} else {
+ int m , n;
+ m = wait (&amp;n ) ;
+ printf ( &quot; end of process %d with return value of wait %d \n &quot; , m ,WEXITSTATUS(n));
+ }
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>son process pid 1001 
+ end of process 1001 with return value of wait 2 </pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>رمز الخروج يُخزَّن في البايت الثاني من الحالة، لذلك n = 2 × 256 = 512، والماكرو يعيده إلى 2.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code>، <code dir="ltr">&lt;stdlib.h&gt;</code>، <code dir="ltr">&lt;sys/wait.h&gt;</code></td><td dir="auto">الطباعة و<code dir="ltr">exit</code> و<code dir="ltr">wait</code></td></tr><tr><td dir="auto"><code dir="ltr">int main ( )</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">if ( fork( ) ==0)</code></td><td dir="auto">تفرع، والشرط صحيح في الابن فقط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;son process pid %d \n&quot;, getpid());</code></td><td dir="auto">يطبع رقم الابن</td></tr><tr><td dir="auto"><code dir="ltr">exit(2);</code></td><td dir="auto">ينهي الابن ويعيد الرمز 2</td></tr><tr><td dir="auto"><code dir="ltr">else {</code></td><td dir="auto">فرع الأب</td></tr><tr><td dir="auto"><code dir="ltr">int m , n;</code></td><td dir="auto">m لرقم الابن المنتهي، وn لحالته</td></tr><tr><td dir="auto"><code dir="ltr">m = wait (&amp;n ) ;</code></td><td dir="auto">ينتظر، ويملأ n عبر عنوانها <code dir="ltr">&amp;n</code> ويعيد PID الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of process %d with return value of wait %d \n &quot;, m, WEXITSTATUS(n));</code></td><td dir="auto"><code dir="ltr">WEXITSTATUS</code> تستخرج رمز الخروج من الحالة</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الخطوة</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">بعد fork</td><td dir="auto">قيمة fork = 1001</td><td dir="auto">قيمة fork = 0</td></tr><tr><td dir="auto">الابن يطبع ثم exit(2)</td><td dir="auto">ينتظر</td><td dir="auto">ينتهي برمز 2</td></tr><tr><td dir="auto">عودة wait</td><td dir="auto">m = 1001، n = 512</td><td dir="auto">منتهٍ</td></tr><tr><td dir="auto">WEXITSTATUS(n)</td><td dir="auto">512 &gt;&gt; 8 = 2</td><td dir="auto"></td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Exit Status (حالة الخروج).</li><li>Pointer (مؤشر): تمرير العنوان <code dir="ltr">&amp;n</code> لتعديل المتغير.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>طباعة <code dir="ltr">n</code> مباشرة تعطي 512.</li><li><code dir="ltr">exit(256)</code> تعطي <code dir="ltr">WEXITSTATUS</code> = 0 لأنها تأخذ 8 بتات فقط.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p8" data-n="8"><header><h2>البرنامج 8</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الابن في حلقة لا نهائية، فيبقى الأب معلقاً في <code dir="ltr">wait</code> حتى يُقتل الابن.</p></div><div class="code" dir="ltr"><div class="bar"><span>program8.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;sys/wait.h&gt;
+int main ( )
+  {
+	if ( fork() ==0){
+	printf ( &quot;son process pid %d \n&quot; ,getpid( ) );
+	for ( ; ; );
+  } else {
+	int m , n;
+	m = wait(&amp;n);
+	printf ( &quot; end of process %d with return value % d \n &quot; , m ,WEXITSTATUS(n));
+  }
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>son process pid 1001 </pre></div><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre> end of process 1001 with return value  0 </pre></div><p>عند التشغيل (ثم لا يحدث شيء):</p><p>بعد تنفيذ <code dir="ltr">kill 1001</code> من طرفية أخرى:</p><p class="warn"><strong>احتمالات الخرج:</strong> السطر الثاني لا يظهر إلا بعد قتل الابن من طرفية أخرى.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الابن لم يخرج بـ<code dir="ltr">exit</code> بل قُتل بإشارة، فبايت رمز الخروج يساوي 0. المسافتان قبل 0 سببهما مسافة النص ومسافة <code dir="ltr">% d</code>.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code> و<code dir="ltr">&lt;sys/wait.h&gt;</code></td><td dir="auto">الطباعة و<code dir="ltr">wait</code></td></tr><tr><td dir="auto"><code dir="ltr">int main ( )</code></td><td dir="auto">البداية</td></tr><tr><td dir="auto"><code dir="ltr">if ( fork() ==0)</code></td><td dir="auto">فرع الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;son process pid %d \n&quot;, getpid());</code></td><td dir="auto">رقم الابن</td></tr><tr><td dir="auto"><code dir="ltr">for ( ; ; );</code></td><td dir="auto">حلقة بلا بداية ولا شرط ولا زيادة، فلا تنتهي</td></tr><tr><td dir="auto"><code dir="ltr">else {</code> و<code dir="ltr">int m , n;</code></td><td dir="auto">فرع الأب ومتغيراه</td></tr><tr><td dir="auto"><code dir="ltr">m = wait(&amp;n);</code></td><td dir="auto">ينتظر انتهاء الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot; end of process %d with return value % d \n &quot;, m, WEXITSTATUS(n));</code></td><td dir="auto">يُنفذ فقط بعد انتهاء الابن</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الحدث</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">بعد fork</td><td dir="auto">ينتظر</td><td dir="auto">يطبع ثم يدور</td></tr><tr><td dir="auto">من طرفية ثانية: <code dir="ltr">kill 1001</code></td><td dir="auto">wait تعيد 1001</td><td dir="auto">يُنهى بإشارة SIGTERM</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">WEXITSTATUS = 0 ويطبع</td><td dir="auto">منتهٍ</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Infinite Loop (حلقة لا نهائية).</li><li>Signal (إشارة): رسالة من النظام إلى العملية.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li><code dir="ltr">Ctrl+C</code> ينهي الأب والابن معاً، فلا يطبع الأب شيئاً.</li><li>لمعرفة رقم الإشارة تُستخدم <code dir="ltr">WIFSIGNALED</code> و<code dir="ltr">WTERMSIG</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p9" data-n="9"><header><h2>البرنامج 9</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>استبدال البرنامج بالأمر <code dir="ltr">ls -l</code> عبر <code dir="ltr">execl</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program9.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());
+	execl(&quot;/bin/ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);
+	printf(&quot;Not executte\n&quot;);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I am Process 1000 
+ I will use execlp an ls -l command
+total 20
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>السطران من <code dir="ltr">printf</code>، والباقي من <code dir="ltr">ls</code>. لم تظهر <code dir="ltr">Not executte</code> لأن الاستبدال نجح.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code>، <code dir="ltr">&lt;stdlib.h&gt;</code>، <code dir="ltr">&lt;unistd.h&gt;</code></td><td dir="auto">الطباعة، المكتبة القياسية، <code dir="ltr">exec</code></td></tr><tr><td dir="auto"><code dir="ltr">int main() {</code></td><td dir="auto">بداية البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());</code></td><td dir="auto">يطبع سطرين. النص يذكر execlp لكن المستدعاة هي <code dir="ltr">execl</code></td></tr><tr><td dir="auto"><code dir="ltr">execl(&quot;/bin/ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);</code></td><td dir="auto">المسار، ثم argv[0]، ثم الخيار <code dir="ltr">-l</code> للعرض المطوّل، ثم نهاية القائمة</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;Not executte\n&quot;);</code></td><td dir="auto">لا تُنفذ إلا عند فشل execl</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الخطوة</th><th dir="auto">PID</th><th dir="auto">البرنامج المنفَّذ</th></tr><tr><td dir="auto">printf</td><td dir="auto">1000</td><td dir="auto">برنامجنا</td></tr><tr><td dir="auto">execl</td><td dir="auto">1000</td><td dir="auto">يصبح ls</td></tr><tr><td dir="auto">انتهاء ls</td><td dir="auto">تنتهي 1000</td><td dir="auto">لا عودة إلى برنامجنا</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Process Image (صورة العملية): الكود والبيانات التي استُبدلت.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو كان المسار خاطئاً تظهر <code dir="ltr">Not executte</code> بدل قائمة الملفات.</li><li>عند توجيه الخرج إلى ملف <strong>يضيع</strong> سطرا <code dir="ltr">printf</code> لأنهما في مخزن يُمحى مع <code dir="ltr">exec</code>. الحل <code dir="ltr">fflush(stdout)</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p10" data-n="10"><header><h2>البرنامج 10</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>مثل البرنامج 9 لكن باستخدام <code dir="ltr">execlp</code>، التي تبحث عن <code dir="ltr">ls</code> في <code dir="ltr">PATH</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program10.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());
+	execlp(&quot;ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);
+	printf(&quot;Not execute\n&quot;);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I am Process 1000 
+ I will use execlp an ls -l command
+total 20
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>النتيجة مطابقة للبرنامج 9، والفرق في طريقة تحديد موقع البرنامج فقط.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code></td><td dir="auto">المكتبات الثلاث</td></tr><tr><td dir="auto"><code dir="ltr">int main() {</code></td><td dir="auto">البداية</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I am Process %d \n I will use execlp an ls -l command\n&quot;, getpid());</code></td><td dir="auto">يطبع رقم العملية ورسالة</td></tr><tr><td dir="auto"><code dir="ltr">execlp(&quot;ls&quot;, &quot;ls&quot;, &quot;-l&quot;, NULL);</code></td><td dir="auto">الأول اسم الملف المطلوب البحث عنه، ثم argv[0]، ثم <code dir="ltr">-l</code>، ثم <code dir="ltr">NULL</code></td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;Not execute\n&quot;);</code></td><td dir="auto">عند الفشل فقط</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>يطبع، ثم يبحث النظام في مجلدات <code dir="ltr">PATH</code> حتى يجد <code dir="ltr">ls</code>، ثم يستبدل العملية 1000 به فينتهي برنامجنا.</p></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Environment Variable (متغير بيئة): <code dir="ltr">PATH</code> قائمة مجلدات الأوامر.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>حرف <code dir="ltr">p</code> يعني PATH، وحرف <code dir="ltr">l</code> يعني list، وحرف <code dir="ltr">v</code> يعني vector.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p11" data-n="11"><header><h2>البرنامج 11</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>تنفيذ <code dir="ltr">ls</code> دون خيارات باستخدام <code dir="ltr">execv</code> ومصفوفة وسائط.</p></div><div class="code" dir="ltr"><div class="bar"><span>program11.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+char *par[2];
+par[0] =&quot;ls&quot;;
+par[1] =NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+if (execv(&quot;/bin/ls&quot;,par)==-1)
+	fprintf(stderr,&quot;Error exec\n&quot;);
+	printf(&quot;ls command was execute\n&quot;);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I Will use EXECV
+prog  prog.c</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>بدون <code dir="ltr">-l</code> تعرض <code dir="ltr">ls</code> الأسماء فقط. لم تظهر الرسالة الأخيرة لأن البرنامج استُبدل.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">int main() {</code></td><td dir="auto">المكتبات والبداية</td></tr><tr><td dir="auto"><code dir="ltr">char *par[2];</code></td><td dir="auto">مصفوفة من مؤشرين إلى نصوص</td></tr><tr><td dir="auto"><code dir="ltr">par[0] =&quot;ls&quot;;</code></td><td dir="auto">اسم البرنامج</td></tr><tr><td dir="auto"><code dir="ltr">par[1] =NULL;</code></td><td dir="auto">نهاية الوسائط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I Will use EXECV\n&quot;);</code></td><td dir="auto">رسالة قبل الاستبدال</td></tr><tr><td dir="auto"><code dir="ltr">if (execv(&quot;/bin/ls&quot;,par)==-1)</code></td><td dir="auto">تنفيذ ls، ولا يُختبر الشرط فعلياً إلا إن فشل</td></tr><tr><td dir="auto"><code dir="ltr">fprintf(stderr,&quot;Error exec\n&quot;);</code></td><td dir="auto">طباعة على مجرى الأخطاء</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;ls command was execute\n&quot;);</code></td><td dir="auto">رغم الإزاحة <strong>ليست داخل if</strong>، لكنها لا تُنفذ إلا بعد فشل execv</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">العنصر</th><th dir="auto">القيمة</th></tr><tr><td dir="auto">par[0]</td><td dir="auto">&quot;ls&quot;</td></tr><tr><td dir="auto">par[1]</td><td dir="auto">NULL</td></tr><tr><td dir="auto">execv</td><td dir="auto">تنجح ولا تعود</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Array of Pointers (مصفوفة مؤشرات).</li><li><code dir="ltr">stderr</code> (مجرى الخطأ القياسي).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>عند فشل <code dir="ltr">execv</code> يظهر <code dir="ltr">Error exec</code> ثم <code dir="ltr">ls command was execute</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p12" data-n="12"><header><h2>البرنامج 12</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p><code dir="ltr">execv</code> مع الخيار <code dir="ltr">-l</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program12.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+if (execv(&quot;/bin/ls&quot;,par)==-1)
+	fprintf(stderr,&quot;Error exec\n&quot;);
+	printf(&quot;ls command was execute\n&quot;);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I Will use EXECV
+total 20
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>العرض المطوّل يبين الصلاحيات وعدد الروابط والمالك والمجموعة والحجم والتاريخ والاسم.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">int main() {</code></td><td dir="auto">المكتبات والبداية</td></tr><tr><td dir="auto"><code dir="ltr">char *par[3];</code></td><td dir="auto">ثلاثة مؤشرات</td></tr><tr><td dir="auto"><code dir="ltr">par[0] =&quot;ls&quot;; par[1] = &quot;-l&quot;; par[2] = NULL;</code></td><td dir="auto">الاسم ثم الخيار ثم النهاية</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I Will use EXECV\n&quot;);</code></td><td dir="auto">رسالة</td></tr><tr><td dir="auto"><code dir="ltr">if (execv(&quot;/bin/ls&quot;,par)==-1)</code></td><td dir="auto">الاستبدال</td></tr><tr><td dir="auto"><code dir="ltr">fprintf(stderr,&quot;Error exec\n&quot;);</code></td><td dir="auto">عند الفشل</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;ls command was execute\n&quot;);</code></td><td dir="auto">لا تُنفذ عند النجاح</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>تُملأ المصفوفة، ثم تُطبع الرسالة، ثم تتحول العملية إلى <code dir="ltr">ls -l</code>.</p></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Argument Vector (متجه الوسائط).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>حجم المصفوفة = عدد الوسائط + 1 من أجل <code dir="ltr">NULL</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p13" data-n="13"><header><h2>البرنامج 13</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الابن ينفذ <code dir="ltr">ls -l</code>، والأب يبقى حياً وينام 5 ثوانٍ ثم يطبع.</p></div><div class="code" dir="ltr"><div class="bar"><span>program13.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+int main() {
+int n;
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+n = fork();
+if (n == -1) {fprintf(stderr, &quot;fork fail\n&quot;);
+			exit(3);}
+else if (n == 0) {
+		printf(&quot;I am child\n&quot;);
+		if (execv(&quot;/bin/ls&quot;,par) == -1)
+		fprintf(stderr, &quot;Error execv\n&quot;);
+   }
+else {
+	sleep(5);
+	printf(&quot;ls command was executed\n&quot;);
+}
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I Will use EXECV
+I am child
+total 20
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c
+ls command was executed</pre></div><p class="warn"><strong>احتمالات الخرج:</strong> ترتيب I am child قد يتبدل مع نشاط النظام، وظهور رسالة الأب أخيراً متوقع بسبب sleep لكنه غير مضمون نظرياً.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p><code dir="ltr">exec</code> غيّرت الابن وحده، لذلك بقي الأب ليطبع سطره الأخير.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code>، <code dir="ltr">int main() {</code>، <code dir="ltr">int n;</code></td><td dir="auto">المكتبات والبداية ومتغير fork</td></tr><tr><td dir="auto"><code dir="ltr">char *par[3];</code> مع تعبئتها</td><td dir="auto">وسائط <code dir="ltr">ls -l</code></td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I Will use EXECV\n&quot;);</code></td><td dir="auto">مرة واحدة قبل التفرع</td></tr><tr><td dir="auto"><code dir="ltr">n = fork();</code></td><td dir="auto">إنشاء الابن</td></tr><tr><td dir="auto"><code dir="ltr">if (n == -1) {... exit(3);}</code></td><td dir="auto">خطأ التفرع</td></tr><tr><td dir="auto"><code dir="ltr">else if (n == 0) {</code></td><td dir="auto">الابن</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I am child\n&quot;);</code></td><td dir="auto">رسالة الابن</td></tr><tr><td dir="auto"><code dir="ltr">if (execv(&quot;/bin/ls&quot;,par) == -1) fprintf(...)</code></td><td dir="auto">استبدال الابن فقط</td></tr><tr><td dir="auto"><code dir="ltr">else { sleep(5);</code></td><td dir="auto">الأب ينتظر زمنياً</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;ls command was executed\n&quot;);</code></td><td dir="auto">رسالة الأب</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">الأب (n = 1001)</th><th dir="auto">الابن (n = 0)</th></tr><tr><td dir="auto">0</td><td dir="auto">ينام</td><td dir="auto">يطبع ثم يصبح ls</td></tr><tr><td dir="auto">خلال لحظات</td><td dir="auto">نائم</td><td dir="auto">ls يطبع وينتهي</td></tr><tr><td dir="auto">5 ثوانٍ</td><td dir="auto">يطبع وينتهي</td><td dir="auto">منتهٍ (Zombie حتى ينتهي الأب)</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>fork + exec: الأسلوب المعتاد لتشغيل برنامج جديد.</li><li>Zombie (عملية منتهية لم يقرأ أبوها حالتها).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li><code dir="ltr">sleep</code> لا تضمن انتهاء الابن، والضمان بـ<code dir="ltr">wait</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p14" data-n="14"><header><h2>البرنامج 14</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>مثل 13 لكن الأب يستخدم <code dir="ltr">wait</code> ويقرأ رقم الابن وحالة خروجه.</p></div><div class="code" dir="ltr"><div class="bar"><span>program14.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+int main() {
+int n, val ,status;
+char *par[3];
+par[0] =&quot;ls&quot;;
+par[1] = &quot;-l&quot;;
+par[2] = NULL;
+printf(&quot;I Will use EXECV\n&quot;);
+n = fork();
+if (n == -1) {fprintf(stderr, &quot;fork fail\n&quot;);
+			exit(3);}
+else if (n == 0) {
+		printf(&quot;I am child pid=%d\n&quot;,getpid());
+		if (execv(&quot;/bin/ls&quot;,par) == -1)
+		fprintf(stderr, &quot;Error execv\n&quot;);
+   }
+else {
+	val =wait(&amp;status);
+	printf(&quot;ls command was executed,val =%d, status=%d\n&quot;,val,WEXITSTATUS(status));
+}
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>I Will use EXECV
+I am child pid=1001
+total 20
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c
+ls command was executed,val =1001, status=0</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>رمز 0 يعني أن <code dir="ltr">ls</code> نجحت. قيمة <code dir="ltr">val</code> هي PID الابن لأن <code dir="ltr">exec</code> لا تغير الرقم.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;sys/wait.h&gt;</code> وباقي المكتبات</td><td dir="auto">من أجل wait</td></tr><tr><td dir="auto"><code dir="ltr">int n, val ,status;</code></td><td dir="auto">نتيجة fork، ونتيجة wait، والحالة</td></tr><tr><td dir="auto"><code dir="ltr">char *par[3];</code> مع تعبئتها</td><td dir="auto"><code dir="ltr">ls -l</code></td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I Will use EXECV\n&quot;);</code></td><td dir="auto">قبل التفرع</td></tr><tr><td dir="auto"><code dir="ltr">n = fork();</code> وفحص -1</td><td dir="auto">التفرع</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I am child pid=%d\n&quot;,getpid());</code></td><td dir="auto">رقم الابن</td></tr><tr><td dir="auto"><code dir="ltr">execv</code> و<code dir="ltr">fprintf</code></td><td dir="auto">الاستبدال أو رسالة الخطأ</td></tr><tr><td dir="auto"><code dir="ltr">val =wait(&amp;status);</code></td><td dir="auto">يعيد PID الابن ويملأ status</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;... val =%d, status=%d\n&quot;,val,WEXITSTATUS(status));</code></td><td dir="auto">يطبع الرقم ورمز الخروج</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الخطوة</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">fork</td><td dir="auto">n = 1001</td><td dir="auto">n = 0</td></tr><tr><td dir="auto">wait / exec</td><td dir="auto">متعطل</td><td dir="auto">ينفذ ls وينتهي برمز 0</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">val = 1001، status = 0</td><td dir="auto">منتهٍ</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Reaping (جمع حالة الابن المنتهي).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو فشل <code dir="ltr">execv</code> هنا فلا يوجد <code dir="ltr">exit</code> بعده، فينتهي الابن برمز خروج ناتج عن نهاية <code dir="ltr">main</code> (0 غالباً).</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p15" data-n="15"><header><h2>البرنامج 15</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الابن ينفذ <code dir="ltr">ls -al</code> بـ<code dir="ltr">execlp</code>، والأب ينتظره ثم يطبع.</p></div><div class="code" dir="ltr"><div class="bar"><span>program15.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;sys/wait.h&gt;
+
+int main()
+{
+	int n,m,r ;
+if  (( n=fork()) == -1 )
+{	fprintf(stderr ,&quot;fork() has failed\n&quot;);
+	exit(1);
+}
+if (n == 0)
+{
+	r = execlp(&quot;ls&quot;,&quot;ls&quot;,&quot;-al&quot; ,NULL);
+	if (r == -1)
+	{
+		fprintf(stderr ,&quot;exec() has failed\n&quot;);
+		exit(1);
+	}
+}else 
+  {
+   wait(&amp;m) ;
+   printf(&quot;end exec\n&quot;);
+  }
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع، وقائمة الملفات مثال لمجلد فيه prog وprog.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>total 28
+drwxr-xr-x 2 student student  4096 Dec 28 10:00 .
+drwxr-xr-x 5 student student  4096 Dec 28 09:50 ..
+-rwxr-xr-x 1 student student 16048 Dec 28 10:00 prog
+-rw-r--r-- 1 student student   312 Dec 28 09:59 prog.c
+end exec</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p><code dir="ltr">.</code> هو المجلد الحالي و<code dir="ltr">..</code> المجلد الأب. <code dir="ltr">end exec</code> أخيرة دائماً بسبب <code dir="ltr">wait</code>.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">int main()</code></td><td dir="auto">المكتبات والبداية</td></tr><tr><td dir="auto"><code dir="ltr">int n,m,r ;</code></td><td dir="auto">fork، وحالة wait، ونتيجة exec</td></tr><tr><td dir="auto"><code dir="ltr">if (( n=fork()) == -1 )</code></td><td dir="auto">التفرع وفحصه</td></tr><tr><td dir="auto"><code dir="ltr">fprintf(stderr ,&quot;fork() has failed\n&quot;); exit(1);</code></td><td dir="auto">معالجة الخطأ</td></tr><tr><td dir="auto"><code dir="ltr">if (n == 0)</code></td><td dir="auto">الابن</td></tr><tr><td dir="auto"><code dir="ltr">r = execlp(&quot;ls&quot;,&quot;ls&quot;,&quot;-al&quot; ,NULL);</code></td><td dir="auto"><code dir="ltr">-a</code> يعرض المخفي، و<code dir="ltr">-l</code> مطوّل</td></tr><tr><td dir="auto"><code dir="ltr">if (r == -1) {... exit(1);}</code></td><td dir="auto">خطأ exec</td></tr><tr><td dir="auto"><code dir="ltr">else { wait(&amp;m) ;</code></td><td dir="auto">الأب ينتظر</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;end exec\n&quot;);</code></td><td dir="auto">بعد انتهاء الابن</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الخطوة</th><th dir="auto">الأب</th><th dir="auto">الابن</th></tr><tr><td dir="auto">fork</td><td dir="auto">n = 1001</td><td dir="auto">n = 0</td></tr><tr><td dir="auto">التالي</td><td dir="auto">متعطل في wait</td><td dir="auto">يصبح ls -al</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">m = 0، يطبع</td><td dir="auto">منتهٍ</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Hidden Files (الملفات المخفية): تبدأ بنقطة.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>عند فشل <code dir="ltr">execlp</code>: يظهر <code dir="ltr">exec() has failed</code> ثم <code dir="ltr">end exec</code>.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p19" data-n="19"><header><h2>البرنامج 19</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>إنشاء خيط واحد وانتظاره.</p></div><div class="code" dir="ltr"><div class="bar"><span>program19.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFun(){
+	sleep(1);
+	printf(&quot;Printing form Thread\n&quot;);
+	return NULL;
+}
+int main(int argc , char *argv[]) {
+	pthread_t t_id;
+	printf(&quot;Before Threading\n&quot;);
+	pthread_create(&amp;t_id,NULL,myFun,NULL);
+	pthread_join(t_id,NULL);
+	printf(&quot;After Threading\n&quot;);
+	exit(0);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">الخرج المتوقع</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>Before Threading
+Printing form Thread
+After Threading</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الترتيب مضمون بسبب <code dir="ltr">pthread_join</code>.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include &lt;stdio.h&gt;</code>، <code dir="ltr">&lt;stdlib.h&gt;</code>، <code dir="ltr">&lt;unistd.h&gt;</code>، <code dir="ltr">&lt;pthread.h&gt;</code></td><td dir="auto">الطباعة، <code dir="ltr">exit</code>، <code dir="ltr">sleep</code>، الخيوط</td></tr><tr><td dir="auto"><code dir="ltr">void *myFun(){</code></td><td dir="auto">الدالة التي سينفذها الخيط</td></tr><tr><td dir="auto"><code dir="ltr">sleep(1);</code></td><td dir="auto">ينام الخيط ثانية</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;Printing form Thread\n&quot;);</code></td><td dir="auto">رسالة الخيط (form مكتوبة هكذا)</td></tr><tr><td dir="auto"><code dir="ltr">return NULL;</code></td><td dir="auto">ينتهي الخيط دون قيمة</td></tr><tr><td dir="auto"><code dir="ltr">int main(int argc , char *argv[])</code></td><td dir="auto">الخيط الرئيسي، والوسائط غير مستخدمة</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t t_id;</code></td><td dir="auto">متغير المعرّف</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;Before Threading\n&quot;);</code></td><td dir="auto">قبل الإنشاء</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;t_id,NULL,myFun,NULL);</code></td><td dir="auto">إنشاء الخيط، دون وسيط للدالة</td></tr><tr><td dir="auto"><code dir="ltr">pthread_join(t_id,NULL);</code></td><td dir="auto">الرئيسي ينتظر</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;After Threading\n&quot;);</code></td><td dir="auto">بعد انتهاء الخيط</td></tr><tr><td dir="auto"><code dir="ltr">exit(0);</code></td><td dir="auto">إنهاء العملية بنجاح</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">main</th><th dir="auto">الخيط</th></tr><tr><td dir="auto">0</td><td dir="auto">يطبع Before وينشئ ثم ينتظر</td><td dir="auto">ينام</td></tr><tr><td dir="auto">1 ثانية</td><td dir="auto">منتظر</td><td dir="auto">يطبع وينتهي</td></tr><tr><td dir="auto">بعدها</td><td dir="auto">يطبع After ويخرج</td><td dir="auto">منتهٍ</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Multithreading (تعدد الخيوط).</li><li>Join (الالتحاق أو الانتظار).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>بحذف <code dir="ltr">join</code> غالباً لا تظهر رسالة الخيط، لأن <code dir="ltr">exit</code> تنهي العملية كلها خلال ثانية نومه.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p20" data-n="20"><header><h2>البرنامج 20</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>الخيط الرئيسي وخيط ثانٍ يطبعان معرّفيهما، والخيط الثاني يطبع 5 مرات.</p></div><div class="code" dir="ltr"><div class="bar"><span>program20.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFun(){
+
+	printf(&quot;I&#x27;m thread\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t thread_id;
+	pthread_t id=pthread_self();
+	printf(&quot;main thread id=%lu\n&quot;,id);
+	pthread_create(&amp;thread_id,NULL,myFun,NULL);
+	printf(&quot;in main after create thread id=%lu\n&quot;,id);
+	pthread_join(thread_id,NULL);
+	printf(&quot;After join\n&quot;);
+	exit(0);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>main thread id=140111111111111
+in main after create thread id=140111111111111
+I&#x27;m thread
+my thread_id=140222222222222
+printing..
+printing..
+printing..
+printing..
+printing..
+After join</pre></div><p>(ترتيب محتمل وهو الغالب)</p><p class="warn"><strong>احتمالات الخرج:</strong> سطر in main after create قد يظهر قبل أسطر الخيط أو بينها أو بعد بعضها.</p><div class="term" dir="ltr"><div class="bar"><span dir="rtl">ترتيب محتمل آخر</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>main thread id=140111111111111
+I&#x27;m thread
+my thread_id=140222222222222
+in main after create thread id=140111111111111
+printing..
+printing..
+printing..
+printing..
+printing..
+After join</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>السطر الثاني قد يأتي بعد سطري الخيط حسب المجدول. <code dir="ltr">printing..</code> تظهر كل ثانية، و<code dir="ltr">After join</code> بعد نحو 5 ثوانٍ.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code></td><td dir="auto">المكتبات الأربع</td></tr><tr><td dir="auto"><code dir="ltr">void *myFun(){</code></td><td dir="auto">دالة الخيط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I&#x27;m thread\n&quot;);</code></td><td dir="auto">تعريف بنفسه</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t id=pthread_self();</code></td><td dir="auto">معرّف الخيط الجديد (متغير محلي)</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;my thread_id=%lu\n&quot;,id);</code></td><td dir="auto">طباعته</td></tr><tr><td dir="auto"><code dir="ltr">int i=0;</code> و<code dir="ltr">while(i&lt;5){</code></td><td dir="auto">عداد وحلقة</td></tr><tr><td dir="auto"><code dir="ltr">sleep(1); printf(&quot;printing..\n&quot;); i++;</code></td><td dir="auto">تأخير وطباعة وزيادة</td></tr><tr><td dir="auto"><code dir="ltr">return NULL;</code></td><td dir="auto">انتهاء الخيط</td></tr><tr><td dir="auto"><code dir="ltr">int main(...)</code>، <code dir="ltr">pthread_t thread_id;</code></td><td dir="auto">البداية ومتغير الخيط الجديد</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t id=pthread_self();</code></td><td dir="auto">معرّف الرئيسي</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;main thread id=%lu\n&quot;,id);</code></td><td dir="auto">طباعته</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;thread_id,NULL,myFun,NULL);</code></td><td dir="auto">إنشاء الخيط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in main after create thread id=%lu\n&quot;,id);</code></td><td dir="auto">يطبع معرّف <strong>الرئيسي</strong> لا الجديد</td></tr><tr><td dir="auto"><code dir="ltr">pthread_join(thread_id,NULL);</code></td><td dir="auto">انتظار</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;After join\n&quot;); exit(0);</code></td><td dir="auto">الختام</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">i قبل</th><th dir="auto">الشرط i&lt;5</th><th dir="auto">المطبوع</th><th dir="auto">i بعد</th></tr><tr><td dir="auto">0</td><td dir="auto">صحيح</td><td dir="auto">printing..</td><td dir="auto">1</td></tr><tr><td dir="auto">1</td><td dir="auto">صحيح</td><td dir="auto">printing..</td><td dir="auto">2</td></tr><tr><td dir="auto">2</td><td dir="auto">صحيح</td><td dir="auto">printing..</td><td dir="auto">3</td></tr><tr><td dir="auto">3</td><td dir="auto">صحيح</td><td dir="auto">printing..</td><td dir="auto">4</td></tr><tr><td dir="auto">4</td><td dir="auto">صحيح</td><td dir="auto">printing..</td><td dir="auto">5</td></tr><tr><td dir="auto">5</td><td dir="auto">خطأ</td><td dir="auto">خروج من الحلقة</td><td dir="auto"></td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Concurrency (التزامن).</li><li>Local Variable: كل <code dir="ltr">id</code> متغير مستقل.</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>معرّفا الرئيسي في السطرين متطابقان.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p21" data-n="21"><header><h2>البرنامج 21</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>خيطان يعملان معاً، كلٌّ يطبع 5 مرات.</p></div><div class="code" dir="ltr"><div class="bar"><span>program21.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+
+void *myFunThread1(){
+	printf(&quot;I&#x27;m thread1\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread1_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing Thread1..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+  void *myFunThread2(){
+	printf(&quot;I&#x27;m thread2\n&quot;);
+	pthread_t id=pthread_self();
+	printf(&quot;my thread2_id=%lu\n&quot;,id);
+	int i=0;
+	while(i&lt;5){
+		sleep(1);
+		printf(&quot;printing Thread2..\n&quot;);
+		i++;
+	}
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t thread_id1,thread_id2;
+	pthread_t id=pthread_self();
+	printf(&quot;main thread id=%lu\n&quot;,id);
+	pthread_create(&amp;thread_id1,NULL,myFunThread1,NULL);
+	pthread_create(&amp;thread_id2,NULL,myFunThread2,NULL);
+	printf(&quot;in main after creating two thread id=%lu\n&quot;,id);
+	pthread_join(thread_id1,NULL);
+	pthread_join(thread_id2,NULL);
+	printf(&quot;After join\n&quot;);
+	exit(0);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>main thread id=140111111111111
+in main after creating two thread id=140111111111111
+I&#x27;m thread1
+my thread1_id=140222222222222
+I&#x27;m thread2
+my thread2_id=140333333333333
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+After join</pre></div><p>(ترتيب محتمل)</p><p class="warn"><strong>احتمالات الخرج:</strong> أسطر الخيطين قد تتبدل في كل ثانية. المضمون ترتيب أسطر الخيط الواحد وأن After join أخيرة.</p><div class="term" dir="ltr"><div class="bar"><span dir="rtl">ترتيب محتمل آخر</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>main thread id=140111111111111
+in main after creating two thread id=140111111111111
+I&#x27;m thread1
+my thread1_id=140222222222222
+I&#x27;m thread2
+my thread2_id=140333333333333
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+printing Thread1..
+printing Thread2..
+After join
+printing Thread1..</pre></div>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>الخيطان يعملان بالتوازي، فالزمن نحو 5 ثوانٍ لا 10. ترتيب Thread1 وThread2 داخل كل ثانية غير مضمون.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code></td><td dir="auto">المكتبات</td></tr><tr><td dir="auto"><code dir="ltr">void *myFunThread1()</code></td><td dir="auto">دالة الخيط الأول</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;I&#x27;m thread1\n&quot;);</code>، <code dir="ltr">pthread_self()</code>، <code dir="ltr">printf(&quot;my thread1_id=%lu\n&quot;,id);</code></td><td dir="auto">رسالة ومعرّف</td></tr><tr><td dir="auto"><code dir="ltr">while(i&lt;5){ sleep(1); printf(&quot;printing Thread1..\n&quot;); i++; }</code></td><td dir="auto">خمس طباعات</td></tr><tr><td dir="auto"><code dir="ltr">return NULL;</code></td><td dir="auto">نهاية الخيط</td></tr><tr><td dir="auto"><code dir="ltr">void *myFunThread2()</code></td><td dir="auto">مثل الأولى برسائل الخيط الثاني</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t thread_id1,thread_id2;</code></td><td dir="auto">معرّفان</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t id=pthread_self();</code> و<code dir="ltr">printf(&quot;main thread id=...&quot;)</code></td><td dir="auto">معرّف الرئيسي</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;thread_id1,...,myFunThread1,...)</code></td><td dir="auto">إنشاء الأول</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;thread_id2,...,myFunThread2,...)</code></td><td dir="auto">إنشاء الثاني</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in main after creating two thread id=%lu\n&quot;,id);</code></td><td dir="auto">معرّف الرئيسي</td></tr><tr><td dir="auto"><code dir="ltr">pthread_join</code> مرتين</td><td dir="auto">انتظار الخيطين</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;After join\n&quot;); exit(0);</code></td><td dir="auto">الختام</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">الزمن</th><th dir="auto">خيط 1 (i)</th><th dir="auto">خيط 2 (i)</th></tr><tr><td dir="auto">0</td><td dir="auto">0، يطبع معرّفه</td><td dir="auto">0، يطبع معرّفه</td></tr><tr><td dir="auto">1 ثانية</td><td dir="auto">0 ثم 1</td><td dir="auto">0 ثم 1</td></tr><tr><td dir="auto">2 ثانية</td><td dir="auto">2</td><td dir="auto">2</td></tr><tr><td dir="auto">3 ثوانٍ</td><td dir="auto">3</td><td dir="auto">3</td></tr><tr><td dir="auto">4 ثوانٍ</td><td dir="auto">4</td><td dir="auto">4</td></tr><tr><td dir="auto">5 ثوانٍ</td><td dir="auto">5 وينتهي</td><td dir="auto">5 وينتهي</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Parallelism (التوازي) وNon-determinism (عدم الحتمية).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>المضمون: ترتيب أسطر الخيط الواحد، و<code dir="ltr">After join</code> في النهاية.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p22" data-n="22"><header><h2>البرنامج 22</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>إنشاء 5 خيوط بحلقة ثم انتظارها.</p><p><strong>تنبيه:</strong> في سطر <code dir="ltr">join</code> مكتوب <code dir="ltr">thread[t]</code> والمصفوفة اسمها <code dir="ltr">threads</code>، فلا يُترجم الكود كما هو. الشرح والخرج على المقصود <code dir="ltr">threads[t]</code>.</p></div><div class="code" dir="ltr"><div class="bar"><span>program22.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+#define Num_thread 5
+
+void *PrintHello(){
+
+	printf(&quot;Hello from %lu\n&quot;,pthread_self());
+	sleep(1);
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t threads[Num_thread];
+	long t;
+	for (t=0; t&lt;Num_thread; t++){
+	printf(&quot;in main:Creating thread %ld\n&quot;,t);
+	pthread_create(&amp;threads[t],NULL,PrintHello,NULL);
+}
+for(t=0;t&lt;Num_thread;t++) pthread_join(thread[t],NULL);
+printf(&quot;all threads ended\n&quot;);
+pthread_exit(NULL);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>in main:Creating thread 0
+in main:Creating thread 1
+Hello from 140000000000001
+in main:Creating thread 2
+Hello from 140000000000002
+in main:Creating thread 3
+Hello from 140000000000003
+in main:Creating thread 4
+Hello from 140000000000004
+Hello from 140000000000005
+all threads ended</pre></div><p>(ترتيب محتمل)</p><p class="warn"><strong>احتمالات الخرج:</strong> أسطر الإنشاء وأسطر Hello تتداخل بأي ترتيب يسمح به المجدول. all threads ended أخيرة.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>أسطر main وأسطر الخيوط تتداخل حسب المجدول. ينتهي الكل بعد نحو ثانية لأن النوم متزامن.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">#define Num_thread 5</code></td><td dir="auto">المكتبات وعدد الخيوط</td></tr><tr><td dir="auto"><code dir="ltr">void *PrintHello(){</code></td><td dir="auto">دالة مشتركة لكل الخيوط</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;Hello from %lu\n&quot;,pthread_self());</code></td><td dir="auto">كل خيط يطبع معرّفه</td></tr><tr><td dir="auto"><code dir="ltr">sleep(1); return NULL;</code></td><td dir="auto">ينام ثانية ثم ينتهي</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t threads[Num_thread];</code></td><td dir="auto">مصفوفة 5 معرّفات</td></tr><tr><td dir="auto"><code dir="ltr">long t;</code></td><td dir="auto">العداد</td></tr><tr><td dir="auto"><code dir="ltr">for (t=0; t&lt;Num_thread; t++){</code></td><td dir="auto">من 0 إلى 4</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in main:Creating thread %ld\n&quot;,t);</code></td><td dir="auto">رقم الخيط</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;threads[t],NULL,PrintHello,NULL);</code></td><td dir="auto">إنشاء وتخزين المعرّف</td></tr><tr><td dir="auto"><code dir="ltr">for(...) pthread_join(thread[t],NULL);</code></td><td dir="auto">انتظار الخمسة</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;all threads ended\n&quot;);</code></td><td dir="auto">بعد انتهائها</td></tr><tr><td dir="auto"><code dir="ltr">pthread_exit(NULL);</code></td><td dir="auto">إنهاء الخيط الرئيسي</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">t</th><th dir="auto">t&lt;5</th><th dir="auto">الإجراء</th></tr><tr><td dir="auto">0 إلى 4</td><td dir="auto">صحيح</td><td dir="auto">طباعة وإنشاء</td></tr><tr><td dir="auto">5</td><td dir="auto">خطأ</td><td dir="auto">خروج من حلقة الإنشاء</td></tr><tr><td dir="auto">0 إلى 4</td><td dir="auto">صحيح</td><td dir="auto">join لكل خيط</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Array of Threads (مصفوفة خيوط).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو وُضع <code dir="ltr">join</code> داخل حلقة الإنشاء يصبح التنفيذ تسلسلياً: Creating ثم Hello بالتناوب، خلال 5 ثوانٍ.</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article><article id="p23" data-n="23"><header><h2>البرنامج 23</h2><button class="done" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>أنهيت دراسته</span></button></header>
+<div class="idea"><p>توزيع جمع الأعداد من 0 إلى 4999999 على 5 خيوط، لكل خيط مليون عدد.</p></div><div class="code" dir="ltr"><div class="bar"><span>program23.c</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الكود</span></button></div><pre><code class="c">#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;unistd.h&gt;
+#include &lt;pthread.h&gt;
+#define Num_threads 5
+
+void *Sum(void *index){
+
+	long m;
+	long sum=0;
+	m=(long)index;
+	long start= m*1000000;
+	long end = m*1000000+1000000;
+	printf(&quot;thread #%ld! start=%ld, end=%ld\n &quot;,m, start,end);
+	for (int i=start; i&lt;end; i++)  sum +=i;
+	printf(&quot;sum%ld=%ld\n&quot;, m, sum);
+	pthread_exit(NULL);
+  return NULL;
+  }
+int main(int argc , char *argv[]) {
+	pthread_t threads[Num_threads];
+	long t;
+	for (t =0; t &lt; Num_threads; t++){
+	printf(&quot;in main: Creating thread %ld\n&quot;,t);
+	pthread_create(&amp;threads[t],NULL,Sum,(void *)t);
+	}
+	pthread_exit(NULL);
+}</code></pre></div><h3>الخرج</h3><div class="term" dir="ltr"><div class="bar"><span dir="rtl">خرج محتمل (يعتمد على التوقيت)</span><button class="copy"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>نسخ الخرج</span></button></div><pre>in main: Creating thread 0
+in main: Creating thread 1
+in main: Creating thread 2
+in main: Creating thread 3
+in main: Creating thread 4
+thread #0! start=0, end=1000000
+ sum0=499999500000
+thread #1! start=1000000, end=2000000
+ sum1=1499999500000
+thread #2! start=2000000, end=3000000
+ sum2=2499999500000
+thread #3! start=3000000, end=4000000
+ sum3=3499999500000
+thread #4! start=4000000, end=5000000
+ sum4=4499999500000</pre></div><p>(ترتيب محتمل)</p><p class="warn"><strong>احتمالات الخرج:</strong> الخيوط قد تنتهي بأي ترتيب، وقد يطبع خيط قبل أن ينتهي main من رسائل الإنشاء. قيم المجاميع ثابتة.</p>
+<button class="toggle" aria-expanded="true"><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg><span>إغلاق الشرح</span></button><div class="explain">
+<details class="" open><summary>تفسير الخرج<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>قيم المجاميع ثابتة، لكن ترتيب الأسطر يتغير. المسافة بعد <code dir="ltr">\n</code> تظهر أمام السطر المطبوع التالي، أياً كان الخيط الذي طبعه.</p></div></details><details class="lines" open><summary>شرح الكود سطراً بسطر<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><div class="tw"><table><tr><th dir="auto">التعليمة</th><th dir="auto">الشرح</th></tr><tr><td dir="auto"><code dir="ltr">#include ...</code> و<code dir="ltr">#define Num_threads 5</code></td><td dir="auto">المكتبات وعدد الخيوط</td></tr><tr><td dir="auto"><code dir="ltr">void *Sum(void *index){</code></td><td dir="auto">دالة تستقبل رقم الخيط بشكل مؤشر عام</td></tr><tr><td dir="auto"><code dir="ltr">long m; long sum=0;</code></td><td dir="auto">رقم الخيط ومجموعه المحلي</td></tr><tr><td dir="auto"><code dir="ltr">m=(long)index;</code></td><td dir="auto">تحويل المؤشر إلى عدد (Casting)</td></tr><tr><td dir="auto"><code dir="ltr">long start= m*1000000;</code></td><td dir="auto">أول عدد</td></tr><tr><td dir="auto"><code dir="ltr">long end = m*1000000+1000000;</code></td><td dir="auto">الحد الأعلى غير المشمول</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;thread #%ld! start=%ld, end=%ld\n &quot;,m, start,end);</code></td><td dir="auto">طباعة المجال، وتبقى مسافة في المخزن</td></tr><tr><td dir="auto"><code dir="ltr">for (int i=start; i&lt;end; i++) sum +=i;</code></td><td dir="auto">جمع أعداد المجال</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;sum%ld=%ld\n&quot;, m, sum);</code></td><td dir="auto">طباعة المجموع</td></tr><tr><td dir="auto"><code dir="ltr">pthread_exit(NULL);</code></td><td dir="auto">إنهاء الخيط</td></tr><tr><td dir="auto"><code dir="ltr">return NULL;</code></td><td dir="auto">لا يصل إليها التنفيذ</td></tr><tr><td dir="auto"><code dir="ltr">pthread_t threads[Num_threads]; long t;</code></td><td dir="auto">المعرّفات والعداد</td></tr><tr><td dir="auto"><code dir="ltr">for (t =0; t &lt; Num_threads; t++){</code></td><td dir="auto">خمس دورات</td></tr><tr><td dir="auto"><code dir="ltr">printf(&quot;in main: Creating thread %ld\n&quot;,t);</code></td><td dir="auto">رسالة</td></tr><tr><td dir="auto"><code dir="ltr">pthread_create(&amp;threads[t],NULL,Sum,(void *)t);</code></td><td dir="auto">تمرير <strong>قيمة</strong> t بعد تحويلها إلى مؤشر</td></tr><tr><td dir="auto"><code dir="ltr">pthread_exit(NULL);</code></td><td dir="auto">ينتهي الرئيسي وتبقى العملية حتى تنتهي الخيوط</td></tr></table></div></div></details><details class="" open><summary>تتبع التنفيذ (Dry Run)<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><p>القانون: المجموع = (أول عدد + آخر عدد) × 1000000 ÷ 2</p><div class="tw"><table><tr><th dir="auto">m</th><th dir="auto">start</th><th dir="auto">end</th><th dir="auto">sum</th></tr><tr><td dir="auto">0</td><td dir="auto">0</td><td dir="auto">1000000</td><td dir="auto">499999500000</td></tr><tr><td dir="auto">1</td><td dir="auto">1000000</td><td dir="auto">2000000</td><td dir="auto">1499999500000</td></tr><tr><td dir="auto">2</td><td dir="auto">2000000</td><td dir="auto">3000000</td><td dir="auto">2499999500000</td></tr><tr><td dir="auto">3</td><td dir="auto">3000000</td><td dir="auto">4000000</td><td dir="auto">3499999500000</td></tr><tr><td dir="auto">4</td><td dir="auto">4000000</td><td dir="auto">5000000</td><td dir="auto">4499999500000</td></tr></table></div></div></details><details class="" open><summary>المفاهيم البرمجية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>Data Parallelism (توازي البيانات).</li><li>Argument Passing (تمرير وسيط للخيط).</li></ul></div></details><details class="" open><summary>الملاحظات الامتحانية<svg class="i" aria-hidden="true"><use href="#i-chev"/></svg></summary><div class="b"><ul><li>لو مُرر <code dir="ltr">&amp;t</code> لرأت الخيوط المتغير المشترك نفسه، فقد تتكرر الأرقام (Race Condition: حالة تسابق).</li><li>لو استُبدل <code dir="ltr">pthread_exit</code> في main بـ<code dir="ltr">exit(0)</code> فقد تُقتل الخيوط قبل أن تطبع.</li><li>نوع <code dir="ltr">long</code> هنا 64 بت (Linux)، وبـ<code dir="ltr">int</code> يحدث فيض (Overflow).</li></ul></div></details></div>
+<footer><button class="prev">السابق</button><button class="next">التالي</button></footer></article></main>
+<button id="up" aria-label="العودة إلى الأعلى"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button><script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const arts=$$('article'),links=$$('nav a'),KEY='os-study-done';
+let done=new Set();try{done=new Set(JSON.parse(localStorage.getItem(KEY))||[])}catch(e){}
+$$('code.c').forEach(el=>{const re=/(\/\/.*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(^[ \t]*#[ \t]*\w+)|\b(int|char|void|long|if|else|for|while|return|pthread_t|NULL)\b|\b(\d+)\b/gm,
+ src=el.textContent,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');let out='',last=0;
+ for(const m of src.matchAll(re)){const cls=['com','str','pre','kw','num'][m.slice(1).findIndex(x=>x!==undefined)];out+=esc(src.slice(last,m.index))+`<span class="${cls}">${esc(m[0])}</span>`;last=m.index+m[0].length}
+ el.innerHTML=out+esc(src.slice(last))});
+function paint(){arts.forEach(a=>{const d=done.has(a.dataset.n),b=$('.done',a);b.setAttribute('aria-pressed',d);$('span',b).textContent=d?'تمت دراسته':'أنهيت دراسته'});
+ links.forEach(l=>l.classList.toggle('ok',done.has(l.dataset.n)));const n=arts.filter(a=>done.has(a.dataset.n)).length;
+ $('#count').textContent=`أنهيتِ ${n} من ${arts.length}`;$('#fill').style.width=n/arts.length*100+'%'}
+async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();const ok=document.execCommand('copy');x.remove();return ok}}
+document.addEventListener('click',async e=>{const b=e.target.closest('button'),a=e.target.closest('article');
+ if(e.target.closest('nav a'))document.body.classList.remove('open');if(!b)return;
+ if(b.id==='menu')document.body.classList.toggle('open');
+ else if(b.id==='up')scrollTo({top:0,behavior:'smooth'});
+ else if(b.classList.contains('copy')){const s=$('span',b),old=s.dataset.t||(s.dataset.t=s.textContent);s.textContent=await copy($('pre',b.closest('.term,.code')).textContent)?'تم النسخ':'تعذر النسخ، حددي النص يدوياً';setTimeout(()=>s.textContent=old,1600)}
+ else if(b.classList.contains('done')){const n=a.dataset.n;done.has(n)?done.delete(n):done.add(n);try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}paint()}
+ else if(b.classList.contains('toggle')){const x=$('.explain',a);x.hidden=!x.hidden;b.setAttribute('aria-expanded',!x.hidden);$('span',b).textContent=x.hidden?'فتح الشرح':'إغلاق الشرح'}
+ else if(b.matches('.prev,.next')){const t=arts[arts.indexOf(a)+(b.classList.contains('next')?1:-1)];t&&t.scrollIntoView()}});
+$('.prev',arts[0]).disabled=true;$('.next',arts.at(-1)).disabled=true;
+const q=$('#q');q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();let c=0;links.forEach(l=>{const hit=!v||(/^[\d-]+$/.test(v)?l.dataset.n.startsWith(v):l.dataset.s.toLowerCase().includes(v));l.hidden=!hit;c+=hit});$('#none').hidden=c>0});
+q.addEventListener('keydown',e=>{const f=links.find(l=>!l.hidden);if(e.key==='Enter'&&f)f.click()});
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)links.forEach(l=>l.classList.toggle('on',l.dataset.n===x.target.dataset.n))}),{rootMargin:'-20% 0px -70%'});arts.forEach(a=>io.observe(a));
+paint();
+</script></body></html>
